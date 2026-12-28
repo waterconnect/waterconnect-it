@@ -1,0 +1,36 @@
+---
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const s = t(Astro.props.lang);
+---
+<section class="section" id="moduli" data-sc-act="flow" aria-labelledby="moduli-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="moduli-h" set:html={s.modules.title} />
+    </div>
+    <div class="grid" data-sc-parallax="1">
+      <article class="card card--row span-4">
+        <p class="t-label product-name">Poseidon</p>
+        <h3>{s.modules.poseidon.title}</h3>
+        <p>{s.modules.poseidon.text}</p>
+        <div class="panel panel--inset"><canvas class="dev3d" data-model="poseidon" data-pose="card" tabindex="0" role="img" aria-label={s.modules.poseidon.model}></canvas></div>
+      </article>
+      <article class="card card--row span-4">
+        <p class="t-label product-name">Echo</p>
+        <h3>{s.modules.echo.title}</h3>
+        <p>{s.modules.echo.text}</p>
+        <div class="panel panel--inset"><canvas class="dev3d" data-model="echo" data-pose="card" tabindex="0" role="img" aria-label={s.modules.echo.model}></canvas></div>
+      </article>
+      <article class="card card--row span-4">
+        <p class="t-label product-name">Hygea</p>
+        <h3>{s.modules.hygea.title}</h3>
+        <p>{s.modules.hygea.text}</p>
+        <div class="panel panel--inset"><canvas class="dev3d" data-model="hygea" data-pose="card" tabindex="0" role="img" aria-label={s.modules.hygea.model}></canvas></div>
+      </article>
+    </div>
+  </div>
+</section>

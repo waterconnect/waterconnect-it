@@ -1,0 +1,44 @@
+---
+/* the whole page, in one language: src/pages/index.astro (English) and src/pages/it/index.astro (Italian) */
+import Base from '../layouts/Base.astro';
+import Backdrop from './Backdrop.astro';
+import Intro from './Intro.astro';
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import Problema from './Problema.astro';
+import Moduli from './Moduli.astro';
+import Dashboard from './Dashboard.astro';
+import Athena from './Athena.astro';
+import Paesaggio from './Paesaggio.astro';
+import Percorso from './Percorso.astro';
+import Mercato from './Mercato.astro';
+import Team from './Team.astro';
+import Footer from './Footer.astro';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+<Base lang={lang}>
+<Backdrop />
+<Intro />
+
+<Nav lang={lang} />
+
+<main id="top">
+<Hero lang={lang} />
+<Problema lang={lang} />
+<Moduli lang={lang} />
+<Dashboard lang={lang} />
+<Athena lang={lang} />
+<Paesaggio lang={lang} />
+<Percorso lang={lang} />
+<Mercato lang={lang} />
+<Team lang={lang} />
+</main>
+
+<Footer lang={lang} />
+</Base>

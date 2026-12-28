@@ -1,0 +1,39 @@
+---
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const s = t(Astro.props.lang);
+---
+<!-- Olympus and its AI engine, live: the playground (playground/?embed) in a frame, scaled from its 1360x860 desktop
+     layout. Each section pins; scrolling steps through its points, and each step drives the dashboard to the view the
+     point is about, lighting that panel (window.wcDemo inside the frame). On a desktop the dashboard can be used in
+     place; below 1024px it is a picture that follows the steps, and the link opens it whole -->
+<section class="section demo" id="dashboard" data-sc-act="pin" data-sc-span="3.25" data-snap="0,.333,.667,1" aria-labelledby="dashboard-h">
+  <div class="demo__stage" data-sc-stage>
+    <div class="wrap demo__grid">
+      <div class="demo__text">
+        <div class="section-head">
+          <p class="product-name product-name--lead">Olympus</p>
+          <h2 id="dashboard-h">{s.dashboard.title}</h2>
+          <p>{s.dashboard.lead}</p>
+        </div>
+        <ol class="rows demo__steps">
+          <li class="is-on" data-demo="cost"><span class="rows__name">{s.dashboard.cost.name}<p>{s.dashboard.cost.text}</p></span></li>
+          <li data-demo="risk"><span class="rows__name">{s.dashboard.risk.name}<p>{s.dashboard.risk.text}</p></span></li>
+          <li data-demo="track"><span class="rows__name">{s.dashboard.track.name}<p>{s.dashboard.track.text}</p></span></li>
+          <li data-demo="scale"><span class="rows__name">{s.dashboard.scale.name}<p>{s.dashboard.scale.text}</p></span></li>
+        </ol>
+        <a class="btn btn--primary demo__open" href="/playground/"><span class="btn__label">{s.tryDemo}</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <div class="demo__view">
+        <div class="mock">
+          <div class="mock__laptop"><div class="mock__lid"><div class="demo__screen"><iframe src="/playground/?embed#overview" title={s.dashboard.frame} loading="lazy"></iframe></div></div><div class="mock__base" aria-hidden="true"></div></div>
+          <div class="mock__phone" aria-hidden="true"><div class="mock__phone-screen"><img src="/img/phone/cost.webp" width="780" height="1688" alt="" loading="lazy" decoding="async" data-demo="cost" class="is-on"><img src="/img/phone/risk.webp" width="780" height="1688" alt="" loading="lazy" decoding="async" data-demo="risk"><img src="/img/phone/track.webp" width="780" height="1688" alt="" loading="lazy" decoding="async" data-demo="track"><img src="/img/phone/scale.webp" width="780" height="1688" alt="" loading="lazy" decoding="async" data-demo="scale"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

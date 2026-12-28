@@ -7,3 +7,6 @@ export type { Strings };
 const strings: Record<Lang, Strings> = { en, it };
 
 export const t = (lang: Lang): Strings => strings[lang];
+
+/** each language's page */
+export const home: Record<Lang, string> = { en: '/', it: '/it/' };

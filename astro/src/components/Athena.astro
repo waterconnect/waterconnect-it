@@ -1,0 +1,34 @@
+---
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const s = t(Astro.props.lang);
+---
+<section class="section demo" id="athena" data-sc-act="pin" data-sc-span="2.5" data-snap="0,.5,1" aria-labelledby="athena-h">
+  <div class="demo__stage" data-sc-stage>
+    <div class="wrap demo__grid">
+      <div class="demo__text">
+        <div class="section-head">
+          <p class="product-name product-name--lead">Athena</p>
+          <h2 id="athena-h">{s.athena.title}</h2>
+          <p>{s.athena.lead}</p>
+        </div>
+        <ol class="rows demo__steps">
+          <li class="is-on" data-demo="anomaly"><span class="rows__name">{s.athena.anomaly.name}<p>{s.athena.anomaly.text}</p></span></li>
+          <li data-demo="insight"><span class="rows__name">{s.athena.insight.name}<p>{s.athena.insight.text}</p></span></li>
+          <li data-demo="predict"><span class="rows__name">{s.athena.predict.name}<p>{s.athena.predict.text}</p></span></li>
+        </ol>
+        <a class="btn btn--primary demo__open" href="/playground/#athena"><span class="btn__label">{s.tryDemo}</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <div class="demo__view">
+        <div class="mock">
+          <div class="mock__laptop"><div class="mock__lid"><div class="demo__screen"><iframe src="/playground/?embed#athena" title={s.athena.frame} loading="lazy"></iframe></div></div><div class="mock__base" aria-hidden="true"></div></div>
+          <div class="mock__phone" aria-hidden="true"><div class="mock__phone-screen"><img src="/img/phone/anomaly.webp" width="780" height="1688" alt="" loading="lazy" decoding="async" data-demo="anomaly" class="is-on"><img src="/img/phone/insight.webp" width="780" height="1688" alt="" loading="lazy" decoding="async" data-demo="insight"><img src="/img/phone/predict.webp" width="780" height="1688" alt="" loading="lazy" decoding="async" data-demo="predict"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

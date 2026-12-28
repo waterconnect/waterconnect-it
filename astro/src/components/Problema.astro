@@ -1,0 +1,27 @@
+---
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const s = t(Astro.props.lang);
+---
+<section class="section" id="problema" data-sc-act="flow" aria-labelledby="problema-h">
+  <!-- the deck's slide 2 and its slide 5 photographs: the headline and the line, then the three figures, each on a
+       photograph of what it measures (safe water at the tap, a leak in the ground, an outfall), with its source -->
+  <div class="wrap problem">
+    <div class="problem__head">
+      <h2 id="problema-h" class="problem__title" set:html={s.problem.title} />
+      <p>{s.problem.lead}</p>
+    </div>
+    <ul class="factcards">
+        <li class="factcard"><img src="/img/problem/glass-600.webp" srcset="/img/problem/glass-600.webp 560w, /img/problem/glass.webp 720w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 56vw, 470px" width="720" height="480" alt={s.problem.water.alt} loading="lazy" decoding="async" style="object-position:78% 50%" data-source="client">
+          <div class="factcard__body"><span class="factcard__value">{s.problem.water.value}</span><span class="factcard__name">{s.problem.water.name}</span><a class="factcard__src" href="https://www.who.int/" rel="noopener">who.int</a></div></li>
+        <li class="factcard"><img src="/img/problem/burst-wide-600.webp" srcset="/img/problem/burst-wide-600.webp 560w, /img/problem/burst-wide.webp 1024w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 56vw, 470px" width="1024" height="576" alt={s.problem.leaks.alt} loading="lazy" decoding="async" style="object-position:42% 50%" data-source="client">
+          <div class="factcard__body"><span class="factcard__value">{s.problem.leaks.value}</span><span class="factcard__name">{s.problem.leaks.name}</span><a class="factcard__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a></div></li>
+        <li class="factcard"><img src="/img/problem/outfall-wide-600.webp" srcset="/img/problem/outfall-wide-600.webp 560w, /img/problem/outfall-wide.webp 1024w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 56vw, 470px" width="1024" height="683" alt={s.problem.thefts.alt} loading="lazy" decoding="async" style="object-position:30% 50%" data-source="client">
+          <div class="factcard__body"><span class="factcard__value">{s.problem.thefts.value}</span><span class="factcard__name">{s.problem.thefts.name}</span><a class="factcard__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a></div></li>
+    </ul>
+  </div>
+</section>

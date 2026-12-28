@@ -1,0 +1,45 @@
+---
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const s = t(Astro.props.lang);
+---
+<section class="section percorso" id="percorso" data-sc-act="pin" data-sc-span="3.5" aria-labelledby="percorso-h">
+  <div class="percorso__stage" data-sc-stage>
+  <div class="wrap grid">
+    <div class="span-6">
+      <div class="section-head">
+        <h2 id="percorso-h">{s.roadmap.title}</h2>
+      </div>
+      <ol class="steps">
+        <li><span class="step-num">S1</span><h3>{s.roadmap.s1.title}</h3><p>{s.roadmap.s1.text}</p></li>
+        <li><span class="step-num">S2</span><h3>{s.roadmap.s2.title}</h3><p>{s.roadmap.s2.text}</p></li>
+        <li><span class="step-num">S3</span><h3>{s.roadmap.s3.title}</h3><p>{s.roadmap.s3.text}</p></li>
+        <li><span class="step-num">S4</span><h3>{s.roadmap.s4.title}</h3><p>{s.roadmap.s4.text}</p></li>
+      </ol>
+    </div>
+    <div class="device-stage span-6 start-7">
+      <svg class="device-stage__glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-stage)"/></svg>
+      <canvas class="dev3d" data-model="poseidon" data-pose="stage" tabindex="0" role="img" aria-label={s.roadmap.model}></canvas>
+      <!-- the stages around the sensor: a ring whose four arcs light as the stages do, a bead that follows the scroll
+           round it, and the stage's code large behind the sensor. The sensor's own moves stay: the LED flares as a
+           stage lights, signal rings leave the antenna in S2, a scan runs over the housing in S3 -->
+      <div class="orbit" aria-hidden="true">
+        <svg viewBox="0 0 200 200" focusable="false">
+          <circle class="orbit__track" cx="100" cy="100" r="92"/>
+          <path class="orbit__arc" d="M106.4 8.2 A92 92 0 0 1 191.8 93.6"/>
+          <path class="orbit__arc" d="M191.8 106.4 A92 92 0 0 1 106.4 191.8"/>
+          <path class="orbit__arc" d="M93.6 191.8 A92 92 0 0 1 8.2 106.4"/>
+          <path class="orbit__arc" d="M8.2 93.6 A92 92 0 0 1 93.6 8.2"/>
+          <g class="orbit__bead"><circle cx="100" cy="8" r="4.5"/></g>
+        </svg>
+        <span class="orbit__code">S1</span>
+      </div>
+      <div class="hud" aria-hidden="true"><i class="hud__waves"><i></i><i></i><i></i></i><i class="hud__scan"></i></div>
+    </div>
+  </div>
+  </div>
+</section>
