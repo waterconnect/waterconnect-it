@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
-import { N, O, browser as b, out, root, url } from './lib.mjs';
+import { N, O, browser as b, diff, out, root, url } from './lib.mjs';
 
 const src = readFileSync(join(root, 'index.html'), 'utf8');
 const at = src.indexOf('\n<body>\n') + 7; let k = 0;
@@ -58,12 +58,6 @@ const shot = async (which, lang, w, h, th) => {
   await p.waitForTimeout(2800); await p.evaluate(() => document.getAnimations().forEach(a => a.cancel()));
   const png = PNG.sync.read(await p.screenshot({ fullPage: true, path: join(out, `${lang}-${w}-${th}-${which}.png`) })), bad = p.bad;
   await c.close(); return { png, bad };
-};
-const diff = (A, C) => {
-  if (A.height !== C.height) return { n: -1, text: `HEIGHT ${A.height} / ${C.height}` };
-  let n = 0, max = 0, y0 = Infinity, y1 = 0;
-  for (let i = 0; i < A.data.length; i += 4) { const m = Math.max(Math.abs(A.data[i] - C.data[i]), Math.abs(A.data[i + 1] - C.data[i + 1]), Math.abs(A.data[i + 2] - C.data[i + 2])); if (m) { n++; max = Math.max(max, m); const y = Math.floor(i / 4 / A.width); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
-  return { n, text: `different pixels ${n}, max delta ${max}/255` + (n ? ` rows ${y0}-${y1}` : '') };
 };
 if (!process.argv.includes('--no-shots')) {
   // the first page a new browser draws can differ by itself (cold start), so one is thrown away

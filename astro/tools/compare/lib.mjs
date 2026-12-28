@@ -21,7 +21,8 @@ const serve = dir => new Promise(res => {
   }).listen(0, '127.0.0.1', () => { s.unref(); res(`http://127.0.0.1:${s.address().port}`); });
 });
 export const O = await serve(root);
-export const N = await serve(join(root, 'astro/dist'));
+// N_URL: the port served by something else (astro preview)
+export const N = process.env.N_URL?.replace(/\/$/, '') || await serve(join(root, 'astro/dist'));
 
 function chrome() {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
@@ -30,8 +31,17 @@ function chrome() {
   if (!dir) throw new Error('No Chromium: set CHROME_PATH');
   return join(base, dir, 'chrome-linux64/chrome');
 }
-// software WebGL, or the 3D sensors and the playground's map do not draw
-export const browser = await chromium.launch({ executablePath: chrome(), args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+// software WebGL, or the 3D sensors and the playground's map do not draw; the rest keeps the rendering repeatable (pages
+// drawn on the GPU, or with pictures still being decoded, differ from themselves by a few pixels)
+export const browser = await chromium.launch({ executablePath: chrome(), args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-checker-imaging', '--run-all-compositor-stages-before-draw', '--disable-gpu-rasterization', '--disable-partial-raster'] });
 
 /** the page's address: which = 'O' (original) or 'N' (port) */
 export const url = (which, lang) => which === 'O' ? O + '/' : N + (lang === 'it' ? '/it/' : '/');
+
+/** two screenshots (pngjs), pixel by pixel: n = how many differ, -1 = another height */
+export const diff = (A, C) => {
+  if (A.height !== C.height) return { n: -1, text: `HEIGHT ${A.height} / ${C.height}` };
+  let n = 0, max = 0, y0 = Infinity, y1 = 0;
+  for (let i = 0; i < A.data.length; i += 4) { const m = Math.max(Math.abs(A.data[i] - C.data[i]), Math.abs(A.data[i + 1] - C.data[i + 1]), Math.abs(A.data[i + 2] - C.data[i + 2])); if (m) { n++; max = Math.max(max, m); const y = Math.floor(i / 4 / A.width); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  return { n, text: `different pixels ${n}, max delta ${max}/255` + (n ? ` rows ${y0}-${y1}` : '') };
+};
