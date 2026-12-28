@@ -137,4 +137,31 @@ await sameSequence(`${w}: theme switched`, ['while the scene comes in', 'and bac
   }
 });
 
+/* the port only: after the language link the hero's scene is there from the first frame and never moves, however late the
+   scripts come; the live dashboard starts all the same. Every frame is looked at, from the first */
+await run('language', async () => {
+  const REC = () => { if (window !== top) return; window.__f = []; window.__ok = 0; const css = (q, k) => { const e = document.querySelector(q); return e ? getComputedStyle(e)[k] : null; };
+    (function f() { if (document.querySelector('.hero-scene__valley')) { __ok++;
+      const s = { scene: ['valley', 'dash', 'device', 'phone'].map(c => css('.hero-scene__' + c, 'opacity') + ' ' + css('.hero-scene__' + c, 'transform')).join(), title: css('#hero-h', 'opacity'), lead: css('.hero__lead', 'opacity'), lines: css('.hero__lines path', 'strokeDashoffset'), intro: document.documentElement.classList.contains('intro-on') }, l = __f.at(-1);
+      if (!l || JSON.stringify(l.s) !== JSON.stringify(s)) __f.push({ t: Math.round(performance.now()), s }); }
+      requestAnimationFrame(f); })(); };
+  const STILL = ['valley', 'dash', 'device', 'phone'].map(() => '1 none').join();
+  for (const reduce of [false, true]) for (const from of LANGS) for (const w of WIDTHS) for (const ms of [0, 400, 1500]) {
+    const to = from === 'en' ? 'it' : 'en', name = `${from} to ${to}, ${w}, scripts ${ms} ms late${reduce ? ', reduced motion' : ''}`, p = await open('N', from, { w, reduce, init: REC });
+    await p.waitForTimeout(500); await p.evaluate(() => { document.documentElement.classList.remove('intro-on'); document.querySelector('.intro')?.remove(); });
+    // every script but the head's
+    await p.context().route(u => /\.js$/.test(u.pathname) && !u.pathname.includes('backgrounds'), async r => { await new Promise(s => setTimeout(s, ms)); await r.continue(); });
+    const path = to === 'it' ? '/it/' : '/', tap = w < 640 ? p.tap('.lang-toggle') : p.click('.lang-toggle'); await Promise.all([p.waitForURL(u => u.pathname === path), tap]);
+    const live = await p.waitForFunction(() => document.querySelector('.hero-scene__screen.is-live'), null, { timeout: 15000 }).then(() => true, () => false); await p.waitForTimeout(2500);
+    const r = await p.evaluate(() => ({ f: __f, n: __ok, paint: Math.round(performance.getEntriesByName('first-paint')[0]?.startTime), ready: !!window.gsap && document.documentElement.dataset.ready }));
+    const scenes = [...new Set(r.f.map(x => x.s.scene))];
+    same(`${name}: the scene still in all ${r.n} frames, the frame live, no entrance`, { scenes: [STILL], live: true, intro: false, ready: '1', bad: [] }, { scenes, live, intro: r.f.some(x => x.s.intro), ready: r.ready, bad: p.bad });
+    const track = k => r.f.filter((x, i) => !i || x.s[k] !== r.f[i - 1].s[k]).map(x => x.t + ':' + x.s[k]), short = a => a.length > 5 ? [...a.slice(0, 3), '...', a.at(-1)] : a;
+    if (from === 'en') console.log(`     first paint ${r.paint} ms; title ${short(track('title'))}; lead ${short(track('lead'))}; wave's lines ${short(track('lines'))}`);
+    // the scene comes in as always on a reload
+    if (!reduce && ms === 0) { await p.context().unrouteAll(); await p.reload({ waitUntil: 'load' }); same(`${name}: a reload has the entrance and the scene waiting behind it`, [true, false, '0'], await p.evaluate(() => [document.documentElement.classList.contains('intro-on'), !!window.wcIntroSkipped, getComputedStyle(document.querySelector('.hero-scene__valley')).opacity])); }
+    await p.context().close();
+  }
+});
+
 console.log(failed() ? `\n${failed()} DIFFERENCES` : '\nALL OK'); await browser.close();

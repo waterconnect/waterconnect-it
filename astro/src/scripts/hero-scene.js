@@ -1,9 +1,9 @@
 /* the hero scene comes in once the entrance hands the page over: the valley grows from small with the story's tree
    ease (power3.out), then the dashboard and the sensor rise from behind it, staggered. Without the entrance (reduced
-   motion, no GSAP) the scene is simply there */
+   motion, no GSAP, or the language just switched: wcIntroSkipped, set in the head) the scene is simply there */
 (function () {
   var html = document.documentElement, scene = document.querySelector('.hero-scene');
-  if (!scene || !window.gsap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!scene || !window.gsap || window.wcIntroSkipped || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var valley = scene.querySelector('.hero-scene__valley'), dash = scene.querySelector('.hero-scene__dash'), dev = scene.querySelector('.hero-scene__device'), phone = scene.querySelector('.hero-scene__phone');
   gsap.set(valley, { opacity: 0, scale: .4 });
   gsap.set(dash, { opacity: 0, scale: .7, xPercent: 18 });

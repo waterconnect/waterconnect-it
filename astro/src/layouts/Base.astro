@@ -28,8 +28,9 @@ const { meta } = t(lang);
 <!-- the entrance draws the name in Open Sauce One Bold at once, so that file is fetched straight away -->
 <link rel="preload" as="font" type="font/woff2" href="/fonts/open-sauce-one-latin-700-normal.woff2" crossorigin>
 <link rel="stylesheet" href={baseCss}>
-<!-- the entrance, on every load; skipped under reduced motion and, once, when the language link was just clicked (wc-skip-intro) -->
-<script is:inline>(function(){try{var d=document.documentElement,skip=false;try{skip=sessionStorage.getItem('wc-skip-intro')==='1';sessionStorage.removeItem('wc-skip-intro')}catch(e){}if(skip||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('intro-on');window.wcIntroSafe=setTimeout(function(){d.classList.remove('intro-on')},9000)}catch(e){}})()</script>
+<!-- the entrance, on every load; skipped under reduced motion and, once, when the language link was just clicked (wc-skip-intro):
+     then wcIntroSkipped tells hero-scene.js to leave the scene in place -->
+<script is:inline>(function(){try{var d=document.documentElement,skip=false;try{skip=sessionStorage.getItem('wc-skip-intro')==='1';sessionStorage.removeItem('wc-skip-intro')}catch(e){}if(skip)window.wcIntroSkipped=true;if(skip||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('intro-on');window.wcIntroSafe=setTimeout(function(){d.classList.remove('intro-on')},9000)}catch(e){}})()</script>
 <!-- a reload always opens on the first screen: no restored scroll position, no #section left in the address -->
 <script is:inline>(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0);addEventListener('load',function(){window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0)})});addEventListener('pageshow',function(e){if(e.persisted)window.scrollTo(0,0)})}catch(e){}})()</script>
 <script is:inline>(function(){try{var t=localStorage.getItem('wc-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');document.querySelector('meta[name=theme-color]').setAttribute('content','#f8fafc')}}catch(e){}})()</script>
