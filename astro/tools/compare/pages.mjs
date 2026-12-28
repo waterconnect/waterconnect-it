@@ -87,3 +87,15 @@ export async function library(which, name) {
   for (const [, f] of html.matchAll(/<script type="module" src="(\/_astro\/[^"]+)"/g)) if (sign.test(await (await fetch(new URL(f, u))).text())) return new RegExp(f.replace(/[.\/]/g, '\\$&'));
   throw new Error(name + ' not found in the port');
 }
+
+/** a whole sequence of pictures of each version, taken by itself (two pages open at once draw differently, whichever they are).
+    Where the first two differ, the sequence is taken again, up to 5 times each: random only if the port's picture is also
+    one of the original's, and the original's are not all the same */
+export async function sameSequence(label, names, take) {
+  const o = [await take('O')], n = [await take('N')], differ = names.map((_, i) => i).filter(i => diff(o[0][i], n[0][i]).n);
+  const eq = (x, y) => !diff(x, y).n, random = i => n.every(x => o.some(y => eq(x[i], y[i]))) && o.some(y => !eq(y[i], o[0][i]));
+  for (let k = 0; k < 4 && !differ.every(random); k++) { o.push(await take('O')); n.push(await take('N')); }
+  for (const i of differ) { const ok = random(i); if (!ok) bad++;
+    console.log(`${ok ? 'rand ' : 'DIFF '}${label} ${names[i]}: ${diff(o[0][i], n[0][i]).text} | same as the first original: ${o.filter(y => eq(y[i], o[0][i])).length}/${o.length} originals, ${n.filter(y => eq(y[i], o[0][i])).length}/${n.length} ports`); }
+  console.log(`     ${label}: ${names.length - differ.length}/${names.length} pictures match at once${differ.length ? `, ${differ.filter(random).length} more vary in the original too` : ''}`);
+}
