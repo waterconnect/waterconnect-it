@@ -1,0 +1,11 @@
+/* Everything the original <head> loads before its inline scripts, in the same order. The page CSS (page.css) stays a
+   second sheet on purpose: Base.astro links it after assets/backgrounds/backgrounds.js, as in the original (see there) */
+@import './fonts.css';
+@import 'lenis/dist/lenis.css';
+@import './kit/system.css';
+@import './kit/cards.css';
+@import './kit/motion.css';
+@import './kit/backgrounds.css';
+@import './kit/layout.css';
+@import './kit/icon.css';
+@import './tokens.css';
