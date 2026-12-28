@@ -576,6 +576,11 @@
   header.nav .nav__actions { gap: 10px; }
   .nav:not(.is-open) .nav__actions > .theme-toggle { display: inline-grid; }
   @media (max-width: 1023px) { header.nav .nav__toggle { margin-left: 8px; } }
+  /* the smallest phones (320px): the name and the gaps step down so the menu button stays inside the bar */
+  @media (max-width: 359px) {
+    header.nav .nav__logo { gap: 6px; } header.nav .nav__logo .logo-name { font-size: 12px; }
+    header.nav .nav__bar, header.nav .nav__actions, header.nav.is-open .nav__actions { gap: 6px; }
+  }
   /* the language switch: the other language's code, in the same pill as the theme switch */
   .lang-toggle { pointer-events: auto; display: inline-grid; place-items: center; flex: none; height: 34px; min-width: 34px; padding: 0 8px; border: 0; border-radius: 17px;
     background: rgb(244 247 249 / .08); color: var(--p-ink); font: 600 13px/1 var(--font-mono); letter-spacing: .04em; cursor: pointer; transition: background .2s ease; }
@@ -595,7 +600,8 @@
       display: inline-flex; position: fixed; left: var(--gut); right: var(--gut); bottom: calc(var(--s-5) + env(safe-area-inset-bottom)); z-index: 52;
       width: auto; height: 48px; font-size: var(--t-body);
     }
-    header.nav.is-open .nav__links { padding-bottom: calc(48px + var(--s-5) * 2); }
+    /* the foot kept for Contact us is a clear border, not padding: the words scroll above it and never under the button */
+    header.nav.is-open .nav__links { padding-bottom: 0; border-bottom: calc(48px + var(--s-5) * 2 + env(safe-area-inset-bottom)) solid transparent; overscroll-behavior: contain; }
   }
   /* the sheet rolls down from under the bar, its words follow one after another and Contact us rises from the foot;
      closing plays it backwards (.is-closing, set for .22s before the kit closes the menu) */
@@ -1185,7 +1191,7 @@
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
     <a class="nav__logo" href="#top"><img class="logo-mark" src="img/logo-mark.svg" alt="" width="22" height="32"><span class="logo-name" aria-label="Water Connect"><span class="logo-name__w">WATER</span> CONNECT</span></a>
-    <nav class="nav__links" aria-label="Main">
+    <nav class="nav__links" aria-label="Main" data-lenis-prevent>
       <div class="nav__item"><a class="nav__link" href="#moduli">Devices</a></div>
       <div class="nav__item"><a class="nav__link" href="#dashboard">Dashboard</a></div>
       <div class="nav__item"><a class="nav__link" href="#athena">AI Engine</a></div>
@@ -2008,7 +2014,10 @@ addEventListener('DOMContentLoaded', function () {
       var a = e.target.closest && e.target.closest('a[href^="#"]'), id = a && a.getAttribute('href');
       if (!id || id.length < 2) return;
       var el = document.querySelector(id); if (!el) return;
-      e.preventDefault(); snapping = true;
+      e.preventDefault();
+      // from the open menu: the kit has just closed it, but Lenis stays stopped until its next frame and would drop the scroll
+      if (lenis.isStopped && !document.body.classList.contains('nav-locked')) lenis.start();
+      snapping = true;
       lenis.scrollTo(stops().ok ? stopFor(el) : el, { duration: 1.2, onComplete: function () { snapping = false; } });
     });
   })();
@@ -2017,10 +2026,15 @@ addEventListener('DOMContentLoaded', function () {
     var nav = document.querySelector('header.nav'), btn = nav && nav.querySelector('.nav__toggle'), pass = false;
     if (!btn || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     btn.addEventListener('click', function (e) {
-      if (pass || !nav.classList.contains('is-open') || nav.classList.contains('is-closing')) return;
+      if (pass || !nav.classList.contains('is-open')) return;
       e.stopImmediatePropagation();
+      if (nav.classList.contains('is-closing')) return;   // a second tap while it closes: already on its way
       nav.classList.add('is-closing');
-      setTimeout(function () { pass = true; btn.click(); pass = false; nav.classList.remove('is-closing'); }, 220);
+      setTimeout(function () {
+        // (a link, Escape or a wider window may have closed it meanwhile: a click then would open it again)
+        if (nav.classList.contains('is-open')) { pass = true; btn.click(); pass = false; }
+        nav.classList.remove('is-closing');
+      }, 220);
     }, true);
   })();
   // the sun / moon switch: flips the theme, remembers it on this browser
