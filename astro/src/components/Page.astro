@@ -44,5 +44,13 @@ const { lang } = Astro.props;
 
 <!-- one tag per script, in the original's order (PIANO.md): if one fails, the others still run -->
 <script src="../scripts/lang.ts"></script>
+<script src="../scripts/gsap.ts"></script>
+<script src="../scripts/custom-ease.ts"></script>
+<script src="../scripts/scroll-trigger.ts"></script>
+<script src="../scripts/lenis.ts"></script>
+<script is:inline defer src="/assets/scrollcraft/scrollcraft.js"></script>
 <script src="../scripts/main.js"></script>
+<script is:inline type="module" src="/assets/system.js"></script>
+<script is:inline type="module" src="/assets/motion/motion.js"></script>
+<script is:inline type="module" src="/assets/layout/layout.js"></script>
 </Base>

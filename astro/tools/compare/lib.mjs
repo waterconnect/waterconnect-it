@@ -12,8 +12,12 @@ export const out = join(here, 'out');
 mkdirSync(out, { recursive: true });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.woff': 'font/woff', '.glb': 'model/gltf-binary', '.xml': 'application/xml' };
+// a page of the original served with other contents (null: as it is), without intercepting the browser's requests
+const instead = {};
+export const serveInstead = (path, html) => { instead[path] = html; };
 const serve = dir => new Promise(res => {
   const s = createServer((q, r) => {
+    if (dir === root && instead[q.url]) { r.writeHead(200, { 'content-type': TYPES['.html'] }).end(instead[q.url]); return; }
     let f = join(dir, normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)));
     if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
     if (!existsSync(f)) { r.writeHead(404).end(); return; }
@@ -33,7 +37,8 @@ function chrome() {
 }
 // software WebGL, or the 3D sensors and the playground's map do not draw; the rest keeps the rendering repeatable (pages
 // drawn on the GPU, or with pictures still being decoded, differ from themselves by a few pixels)
-export const browser = await chromium.launch({ executablePath: chrome(), args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-checker-imaging', '--run-all-compositor-stages-before-draw', '--disable-gpu-rasterization', '--disable-partial-raster'] });
+export const launch = more => chromium.launch({ executablePath: chrome(), args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-checker-imaging', '--run-all-compositor-stages-before-draw', '--disable-gpu-rasterization', '--disable-partial-raster'], ...more });
+export const browser = await launch();
 
 /** the page's address: which = 'O' (original) or 'N' (port) */
 export const url = (which, lang) => which === 'O' ? O + '/' : N + (lang === 'it' ? '/it/' : '/');

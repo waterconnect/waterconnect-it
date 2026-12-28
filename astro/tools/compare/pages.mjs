@@ -79,3 +79,11 @@ export async function samePicture(label, a, c, again) {
   console.log(`${random ? 'rand ' : 'DIFF '}${label}: ${d.text} | original/original: ${self.text || 'never differs'} | ${match ? 'some pairs match' : 'no pair matches'}`);
   return random;
 }
+
+/** the address (regexp) of a library's file: from the CDN in the original; in the port, the bundle that puts it on window */
+export async function library(which, name) {
+  if (which === 'O') return { gsap: /cdnjs.*gsap\.min/, customease: /cdnjs.*CustomEase/, scrolltrigger: /cdnjs.*ScrollTrigger/, lenis: /lenis\.min\.js/, three: /npm\/three/ }[name];
+  const u = url('N'), html = await (await fetch(u)).text(), sign = { gsap: /assign\(window,\{gsap/, customease: /assign\(window,\{CustomEase/, scrolltrigger: /assign\(window,\{ScrollTrigger/, lenis: /assign\(window,\{Lenis/, three: /WebGLRenderer/ }[name];
+  for (const [, f] of html.matchAll(/<script type="module" src="(\/_astro\/[^"]+)"/g)) if (sign.test(await (await fetch(new URL(f, u))).text())) return new RegExp(f.replace(/[.\/]/g, '\\$&'));
+  throw new Error(name + ' not found in the port');
+}
