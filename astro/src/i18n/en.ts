@@ -105,6 +105,11 @@ export const en = {
     source: 'Source',
     chart: 'Market size in billions of US dollars, 2024 to 2034: 19, 21.4, 24.1, 27.1, 30.5, 34.3, 38.5, 43.4, 48.8, 54.9, 61.7',
     unit: 'Market Size (USD Billion)',
+    /** the card over the picked bar: the first year, "+12.6% ...", the decimal mark, the amount ({n}) */
+    base: 'base year',
+    before: 'on the year before',
+    decimal: '.',
+    value: '${n}B',
   },
   team: {
     title: 'One stack, from sensors to AI',

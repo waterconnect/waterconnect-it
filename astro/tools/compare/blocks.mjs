@@ -67,7 +67,7 @@ await run('bar', async () => {
 });
 
 /* the port only: the language link (the original switched in place) */
-await run('language', async () => {
+if (!process.env.SELF) await run('language', async () => {
   for (const w of WIDTHS) {
     const p = await open('N', 'en', { w, theme: 'light', init: () => { window.__intro = document.documentElement ? null : null; document.addEventListener('DOMContentLoaded', () => { window.__intro = !!window.wcIntroSafe; }); } });
     const now = () => p.evaluate(() => ({ path: location.pathname, lang: document.documentElement.lang, intro: window.__intro, flag: sessionStorage.getItem('wc-skip-intro'), theme: document.documentElement.dataset.theme }));
@@ -147,6 +147,7 @@ if (upto >= 'B') await run('menu', async () => {
     });
     same(`${lang}: open, theme, close, Escape, link`, o, n); if (lang === 'en') console.log('     ', JSON.stringify(n));
     if (await samePicture(`${lang}: the open menu`, await pic('O'), await pic('N'), pic)) console.log(`     ${lang}: the open menu's picture matches`);
+    if (process.env.SELF) continue;
     // the port only: the language link from the open menu
     const p = await open('N', lang, { w: 390, upto }); await settle(p); await p.waitForTimeout(600); await p.tap('.nav__toggle'); await p.waitForTimeout(400);
     await Promise.all([p.waitForURL(u => u.pathname === (lang === 'en' ? '/it/' : '/')), p.tap('.lang-toggle')]); await p.waitForLoadState('load'); await p.waitForTimeout(300);

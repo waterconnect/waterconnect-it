@@ -45,8 +45,8 @@ export const url = (which, lang) => which === 'O' ? O + '/' : N + (lang === 'it'
 
 /** two screenshots (pngjs), pixel by pixel: n = how many differ, -1 = another height */
 export const diff = (A, C) => {
-  if (A.height !== C.height) return { n: -1, text: `HEIGHT ${A.height} / ${C.height}` };
+  if (A.height !== C.height) return { n: -1, max: 255, text: `HEIGHT ${A.height} / ${C.height}` };
   let n = 0, max = 0, y0 = Infinity, y1 = 0;
   for (let i = 0; i < A.data.length; i += 4) { const m = Math.max(Math.abs(A.data[i] - C.data[i]), Math.abs(A.data[i + 1] - C.data[i + 1]), Math.abs(A.data[i + 2] - C.data[i + 2])); if (m) { n++; max = Math.max(max, m); const y = Math.floor(i / 4 / A.width); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
-  return { n, text: `different pixels ${n}, max delta ${max}/255` + (n ? ` rows ${y0}-${y1}` : '') };
+  return { n, max, text: `different pixels ${n}, max delta ${max}/255` + (n ? ` rows ${y0}-${y1}` : '') };
 };

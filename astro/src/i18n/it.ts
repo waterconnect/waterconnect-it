@@ -99,6 +99,10 @@ export const it: Strings = {
     source: 'Fonte',
     chart: 'Dimensione del mercato in miliardi di dollari, dal 2024 al 2034: 19; 21,4; 24,1; 27,1; 30,5; 34,3; 38,5; 43,4; 48,8; 54,9; 61,7',
     unit: 'Dimensione del mercato (miliardi di USD)',
+    base: 'anno base',
+    before: 'sull’anno prima',
+    decimal: ',',
+    value: '{n}\u00a0mld\u00a0$',
   },
   team: {
     title: 'Un solo stack, dai sensori all’AI',

@@ -21,6 +21,6 @@ const s = t(Astro.props.lang);
       <p class="market-legacy" set:html={s.market.legacy} />
       <p class="footnote">{s.market.source}: <a href="https://market.us/" rel="noopener">market.us</a> (2024)</p>
     </div>
-    <figure class="chart span-6 start-7" data-sc-parallax="-0.6" data-chart='[[2024,19],[2025,21.4],[2026,24.1],[2027,27.1],[2028,30.5],[2029,34.3],[2030,38.5],[2031,43.4],[2032,48.8],[2033,54.9],[2034,61.7]]' data-max="70" data-unit={s.market.unit} role="group" aria-label={s.market.chart}></figure>
+    <figure class="chart span-6 start-7" data-sc-parallax="-0.6" data-chart='[[2024,19],[2025,21.4],[2026,24.1],[2027,27.1],[2028,30.5],[2029,34.3],[2030,38.5],[2031,43.4],[2032,48.8],[2033,54.9],[2034,61.7]]' data-max="70" data-unit={s.market.unit} data-base={s.market.base} data-before={s.market.before} data-decimal={s.market.decimal} data-value={s.market.value} role="group" aria-label={s.market.chart}></figure>
   </div>
 </section>

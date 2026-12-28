@@ -28,8 +28,17 @@ export function original(upto = 'E') {
 const STUB = `<!doctype html><html><body style="margin:0;height:100vh;background:linear-gradient(135deg,#123,#24aacc)"><script>
 window.calls=[];window.wcDemo={show:function(k){calls.push('show '+k)},pause:function(o){calls.push('pause '+!!o)}};parent.postMessage({wcDemo:'ready'},location.origin)</script></body></html>`;
 
+/* SELF=1: the original takes the port's place too, so a check can be tried on the original against itself */
+const T0 = new Date('2026-01-01T10:00:00Z').getTime();
+/** a page opened with clock: stopped at the same instant in every version, then moved on frame by frame (16 ms), so two
+    versions can be compared half way through a glide; every: after so many, a real frame and what it brings
+    (scroll events, then the observers' notices). CSS transitions and animations are not on this clock: see freeze */
+export const stopClock = async p => { await p.clock.pauseAt(T0 + 60000); await frames(p, 40); };
+export const frames = (p, n, every = 1) => p.evaluate(async ([n, every]) => { for (let i = 1; i <= n; i++) { await __pwClock.controller.runFor(16); if (i % every === 0) await new Promise(r => __raf(() => __st(r, 0))); } }, [n, every]);
+
 /** opts: w, theme (null = the visitor never chose), reduce, stub (false = the real playground), upto, block (regexp of addresses to refuse), init */
-export async function open(which, lang, { w = 1440, h, theme = 'dark', reduce = false, stub = true, upto = 'E', block, init, go = true } = {}) {
+export async function open(as, lang, { w = 1440, h, theme = 'dark', reduce = false, stub = true, upto = 'E', block, init, go = true, clock = false } = {}) {
+  const which = as === 'N' && process.env.SELF ? 'O' : as;
   const phone = w < 640;
   const c = await b.newContext({ viewport: { width: w, height: h || (phone ? 844 : 900) }, isMobile: phone, hasTouch: phone, reducedMotion: reduce ? 'reduce' : 'no-preference' });
   const p = await c.newPage(); p.bad = [];
@@ -37,6 +46,8 @@ export async function open(which, lang, { w = 1440, h, theme = 'dark', reduce = 
   p.on('response', r => r.status() >= 400 && p.bad.push(r.status() + ' ' + r.url()));
   // only the first time in this tab, so what the page itself saves afterwards stays
   await c.addInitScript(([t, l]) => { if (window !== top || sessionStorage.getItem('cmp')) return; sessionStorage.setItem('cmp', '1'); if (t) localStorage.setItem('wc-theme', t); if (l) localStorage.setItem('wc-lang', l); }, [theme, which === 'O' ? lang : null]);
+  // the page on a clock of ours (see frames): install keeps the browser's own frames, to wait for real drawing
+  if (clock) { await p.addInitScript(() => { window.__raf = requestAnimationFrame.bind(window); window.__st = setTimeout.bind(window); }); await p.clock.install({ time: T0 }); }
   if (init) await p.addInitScript(init);
   if (stub) await c.route(u => u.pathname.startsWith('/playground/') && u.searchParams.has('embed'), r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: STUB }));
   if (which === 'O') await c.route(u => u.href === url('O'), r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: original(upto) }));
@@ -81,7 +92,8 @@ export async function samePicture(label, a, c, again) {
 }
 
 /** the address (regexp) of a library's file: from the CDN in the original; in the port, the bundle that puts it on window */
-export async function library(which, name) {
+export async function library(as, name) {
+  const which = as === 'N' && process.env.SELF ? 'O' : as;
   if (which === 'O') return { gsap: /cdnjs.*gsap\.min/, customease: /cdnjs.*CustomEase/, scrolltrigger: /cdnjs.*ScrollTrigger/, lenis: /lenis\.min\.js/, three: /npm\/three/ }[name];
   const u = url('N'), html = await (await fetch(u)).text(), sign = { gsap: /assign\(window,\{gsap/, customease: /assign\(window,\{CustomEase/, scrolltrigger: /assign\(window,\{ScrollTrigger/, lenis: /assign\(window,\{Lenis/, three: /WebGLRenderer/ }[name];
   for (const [, f] of html.matchAll(/<script type="module" src="(\/_astro\/[^"]+)"/g)) if (sign.test(await (await fetch(new URL(f, u))).text())) return new RegExp(f.replace(/[.\/]/g, '\\$&'));
@@ -90,12 +102,21 @@ export async function library(which, name) {
 
 /** a whole sequence of pictures of each version, taken by itself (two pages open at once draw differently, whichever they are).
     Where the first two differ, the sequence is taken again, up to 5 times each: random only if the port's picture is also
-    one of the original's, and the original's are not all the same */
-export async function sameSequence(label, names, take) {
+    one of the original's, and the original's are not all the same. With noise (the pinned
+    sections), as in samePicture, also if none of the port's is further from the original's than those are from each other in
+    this sequence, and at least one is the same as one of the original's, wherever the original repeats itself more often than not (the
+    story's drawing varies by 1/255 on some pixels, never the same ones: SELF=1 shows it) */
+export async function sameSequence(label, names, take, { noise = false } = {}) {
   const o = [await take('O')], n = [await take('N')], differ = names.map((_, i) => i).filter(i => diff(o[0][i], n[0][i]).n);
-  const eq = (x, y) => !diff(x, y).n, random = i => n.every(x => o.some(y => eq(x[i], y[i]))) && o.some(y => !eq(y[i], o[0][i]));
-  for (let k = 0; k < 4 && !differ.every(random); k++) { o.push(await take('O')); n.push(await take('N')); }
+  const eq = (x, y) => !diff(x, y).n, one = i => n.every(x => o.some(y => eq(x[i], y[i]))) && o.some(y => !eq(y[i], o[0][i]));
+  const far = (x, i) => o.map(y => diff(x[i], y[i])).filter(d => d.n >= 0).sort((a, b) => a.n - b.n)[0] || { n: Infinity, max: 255 };
+  // how much the original varies from itself, over the whole sequence: the noise is the same all along it
+  const own = () => { const all = names.flatMap((_, i) => o.flatMap((x, a) => o.slice(a + 1).map(y => diff(x[i], y[i])))); return [Math.max(0, ...all.map(d => d.n)), Math.max(0, ...all.map(d => d.max))]; };
+  const near = i => { const [n0, m0] = self; const repeats = o.some(x => o.filter(y => eq(x[i], y[i])).length > o.length / 2); return n0 > 0 && (!repeats || n.some(x => o.some(y => eq(x[i], y[i])))) && n.every(x => { const d = far(x, i); return d.n <= n0 && d.max <= m0; }); };
+  const worst = i => n.map(x => far(x, i)).reduce((a, d) => ({ n: Math.max(a.n, d.n), max: Math.max(a.max, d.max) }));
+  const random = i => one(i) || noise && near(i);
+  let self = [0, 0]; for (let k = 0; k < 4 && !differ.every(random); k++) { o.push(await take('O')); n.push(await take('N')); self = own(); }
   for (const i of differ) { const ok = random(i); if (!ok) bad++;
-    console.log(`${ok ? 'rand ' : 'DIFF '}${label} ${names[i]}: ${diff(o[0][i], n[0][i]).text} | same as the first original: ${o.filter(y => eq(y[i], o[0][i])).length}/${o.length} originals, ${n.filter(y => eq(y[i], o[0][i])).length}/${n.length} ports`); }
-  console.log(`     ${label}: ${names.length - differ.length}/${names.length} pictures match at once${differ.length ? `, ${differ.filter(random).length} more vary in the original too` : ''}`);
+    console.log(`${ok ? 'rand ' : 'DIFF '}${label} ${names[i]}: ${diff(o[0][i], n[0][i]).text} | same as the first original: ${o.filter(y => eq(y[i], o[0][i])).length}/${o.length} originals, ${n.filter(y => eq(y[i], o[0][i])).length}/${n.length} ports${noise ? `; the ports are at most ${worst(i).n} pixels, ${worst(i).max}/255 from an original` : ''}`); }
+  console.log(`     ${label}: ${names.length - differ.length}/${names.length} pictures match at once${differ.length ? `, ${differ.filter(random).length} more vary in the original too (at most ${self[0]} pixels, ${self[1]}/255)` : ''}`);
 }
