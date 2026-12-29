@@ -1,7 +1,7 @@
 ---
 import baseCss from '../styles/base.css?url';
 import pageCss from '../styles/page.css?url';
-import { t, type Lang } from '../i18n';
+import { home, ogLocale, t, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -9,6 +9,9 @@ interface Props {
 
 const { lang } = Astro.props;
 const { meta } = t(lang);
+const langs = Object.keys(home) as Lang[];
+/** absolute addresses, on the site's own domain (site in astro.config.mjs) */
+const absolute = (path: string) => new URL(path, Astro.site).href;
 ---
 <!doctype html>
 <html lang={lang} data-type="product" data-radius="soft" data-buttons="solid" data-motion>
@@ -17,7 +20,14 @@ const { meta } = t(lang);
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{meta.title}</title>
 <meta name="description" content={meta.description}>
+<link rel="canonical" href={absolute(home[lang])}>
+{langs.map((l) => <link rel="alternate" hreflang={l} href={absolute(home[l])}>)}
+<link rel="alternate" hreflang="x-default" href={absolute(home.en)}>
+<link rel="sitemap" href="/sitemap-index.xml">
 <meta property="og:type" content="website">
+<meta property="og:url" content={absolute(home[lang])}>
+<meta property="og:locale" content={ogLocale[lang]}>
+{langs.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]}>)}
 <meta property="og:title" content={meta.ogTitle}>
 <meta property="og:description" content={meta.ogDescription}>
 <meta name="twitter:card" content="summary_large_image">

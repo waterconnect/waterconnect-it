@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 /** `astro dev` does not serve public/playground/index.html at /playground/ (the build and any static host do) */
 const playgroundInDev = {
@@ -13,12 +14,21 @@ const playgroundInDev = {
   },
 };
 
+const site = 'https://www.waterconnect.it';
+
 export default defineConfig({
-  site: 'https://www.waterconnect.it',
+  site,
   output: 'static',
   trailingSlash: 'always',
   // the original's whitespace between inline elements is part of its look
   compressHTML: false,
+  // the two pages, each with its translations; the playground is not an Astro page and stays out
+  integrations: [
+    sitemap({
+      i18n: { defaultLocale: 'en', locales: { en: 'en', it: 'it' } },
+      serialize: (item) => ({ ...item, links: [...(item.links ?? []), { lang: 'x-default', url: `${site}/` }] }),
+    }),
+  ],
   vite: {
     plugins: [playgroundInDev],
     build: {
