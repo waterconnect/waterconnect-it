@@ -2,9 +2,8 @@
   "name": "waterconnect-compare",
   "private": true,
   "type": "module",
-  "description": "Compares the Astro port with the original page; not part of the site",
+  "description": "Checks of the built site (CSS, SEO) and its social picture; not part of the site",
   "dependencies": {
-    "playwright-core": "1.66.1",
-    "pngjs": "7.0.0"
+    "playwright-core": "1.66.1"
   }
 }
