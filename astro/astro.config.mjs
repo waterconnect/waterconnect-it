@@ -32,8 +32,11 @@ export default defineConfig({
   vite: {
     plugins: [playgroundInDev],
     build: {
-      // the CSS ships as written: the minifier drops vendor prefixes and rounds the colours' transparency
-      cssMinify: false,
+      // esbuild, not the default LightningCSS, which drops translate from a rule that also has a transform (the chart's card).
+      // Safari 15 among the targets, or -webkit-backdrop-filter (the cards' glass) could go, and the media queries take a form
+      // that Safari before 16.4 does not read. After a change here: tools/compare/css.mjs
+      cssMinify: 'esbuild',
+      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari15', 'ios15'],
     },
   },
 });

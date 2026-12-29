@@ -15,7 +15,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 // a page of the original served with other contents (null: as it is), without intercepting the browser's requests
 const instead = {};
 export const serveInstead = (path, html) => { instead[path] = html; };
-const serve = dir => new Promise(res => {
+export const serve = dir => new Promise(res => {
   const s = createServer((q, r) => {
     if (dir === root && instead[q.url]) { r.writeHead(200, { 'content-type': TYPES['.html'] }).end(instead[q.url]); return; }
     let f = join(dir, normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)));

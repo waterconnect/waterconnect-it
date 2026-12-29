@@ -10,7 +10,7 @@ const W = 1440, H = 756, c = await browser.newContext({ viewport: { width: W, he
 await p.addInitScript(() => { if (window === top) { sessionStorage.setItem('wc-skip-intro', '1'); localStorage.setItem('wc-theme', 'dark'); } });
 await p.goto(N + '/', { waitUntil: 'load' });
 await p.addStyleTag({ content: `
-  .nav__links, .nav__actions, .nav__toggle, .theme-toggle, .lang-toggle, .hero__cta { visibility: hidden !important; }
+  header.nav > :not(.nav__inner, .nav__logo), .nav__links, .nav__actions, .nav__toggle, .theme-toggle, .lang-toggle, .hero__cta { visibility: hidden !important; }
   header.nav, header.nav::before, header.nav::after { background: none !important; box-shadow: none !important; backdrop-filter: none !important; }
   .nav__logo { visibility: visible !important; transform: translateY(14px) scale(1.55); transform-origin: 0 50%; }
   .hero__head { transform: translateY(44px); }` });
