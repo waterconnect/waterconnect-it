@@ -1,0 +1,61 @@
+---
+/* the whole page, in one language: src/pages/index.astro (English) and src/pages/it/index.astro (Italian) */
+import Base from '../layouts/Base.astro';
+import Backdrop from './Backdrop.astro';
+import Intro from './Intro.astro';
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import Problema from './Problema.astro';
+import Moduli from './Moduli.astro';
+import Dashboard from './Dashboard.astro';
+import Athena from './Athena.astro';
+import Paesaggio from './Paesaggio.astro';
+import Percorso from './Percorso.astro';
+import Mercato from './Mercato.astro';
+import Team from './Team.astro';
+import Footer from './Footer.astro';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+<Base lang={lang}>
+<Backdrop />
+<Intro />
+
+<Nav lang={lang} />
+
+<main id="top">
+<Hero lang={lang} />
+<Problema lang={lang} />
+<Moduli lang={lang} />
+<Dashboard lang={lang} />
+<Athena lang={lang} />
+<Paesaggio lang={lang} />
+<Percorso lang={lang} />
+<Mercato lang={lang} />
+<Team lang={lang} />
+</main>
+
+<Footer lang={lang} />
+
+<!-- one tag per script, in the original's order (PIANO.md): if one fails, the others still run -->
+<script src="../scripts/lang.ts"></script>
+<script src="../scripts/gsap.ts"></script>
+<script src="../scripts/custom-ease.ts"></script>
+<script src="../scripts/intro.js"></script>
+<script src="../scripts/hero-scene.js"></script>
+<script src="../scripts/hero-live.js"></script>
+<script src="../scripts/hero-wave.js"></script>
+<script src="../scripts/scroll-trigger.ts"></script>
+<script src="../scripts/lenis.ts"></script>
+<script is:inline defer src="/assets/scrollcraft/scrollcraft.js"></script>
+<script src="../scripts/main.js"></script>
+<script src="../scripts/devices3d.js"></script>
+<script is:inline type="module" src="/assets/system.js"></script>
+<script is:inline type="module" src="/assets/motion/motion.js"></script>
+<script is:inline type="module" src="/assets/layout/layout.js"></script>
+</Base>

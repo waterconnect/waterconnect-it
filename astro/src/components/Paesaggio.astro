@@ -1,0 +1,53 @@
+---
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const s = t(Astro.props.lang);
+---
+<section class="section story" id="paesaggio" data-sc-act="pin" data-sc-span="4.75" aria-labelledby="story-h">
+  <div class="story__stage" data-sc-stage>
+    <div class="wrap story__grid">
+      <div class="story__text">
+        <h2 id="story-h">{s.story.title}</h2>
+        <ol class="story__steps">
+          <li class="glass-card is-on"><span class="story__tag story__tag--now">{s.story.now.tag}</span><h3>{s.story.now.title}</h3><div class="story__more"><p>{s.story.now.text}</p></div></li>
+          <li class="glass-card"><span class="story__tag product-name">Poseidon</span><h3>{s.story.poseidon.title}</h3><div class="story__more"><p>{s.story.poseidon.text}</p></div></li>
+          <li class="glass-card"><span class="story__tag product-name">Hygea</span><h3>{s.story.hygea.title}</h3><div class="story__more"><p>{s.story.hygea.text}</p></div></li>
+          <li class="glass-card"><span class="story__tag product-name">Echo</span><h3>{s.story.echo.title}</h3><div class="story__more"><p>{s.story.echo.text}</p></div></li>
+          <li class="glass-card"><span class="story__tag product-name">Athena</span><h3>{s.story.athena.title}</h3><div class="story__more"><p>{s.story.athena.text}</p></div></li>
+          <li class="glass-card"><span class="story__tag product-name">Olympus</span><h3>{s.story.olympus.title}</h3><div class="story__more"><p>{s.story.olympus.text}</p></div></li>
+        </ol>
+      </div>
+      <div class="story__view">
+        <div class="story__scene" role="img" aria-label={s.story.scene}>
+          <!-- behind the valley: Olympus, on a screen that rises with Athena's act (the Athena view) and turns to the
+               overview with the map with Olympus's -->
+          <div class="story__screen" aria-hidden="true"><div class="story__glass">
+            <img class="story__view-athena" src="/img/athena-720.webp" srcset="/img/athena-720.webp 720w, /img/athena.webp 1440w" sizes="(max-width: 1023px) 60vw, 34vw" width="1440" height="911" alt="" loading="lazy" decoding="async">
+            <img class="story__view-olympus" src="/img/olympus-overview-720.webp" srcset="/img/olympus-overview-720.webp 720w, /img/olympus-overview.webp 1440w" sizes="(max-width: 1023px) 60vw, 34vw" width="1440" height="911" alt="" loading="lazy" decoding="async">
+          </div></div>
+          <div class="story__land">
+          <img loading="lazy" class="story__layer story__sun" src="/img/story/sun.webp" srcset="/img/story/sun-768.webp 768w, /img/story/sun.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+          <img loading="lazy" class="story__layer story__dry" src="/img/story/landscape-dry.webp" srcset="/img/story/landscape-dry-768.webp 768w, /img/story/landscape-dry.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+          <img loading="lazy" class="story__layer story__green" src="/img/story/landscape-green.webp" srcset="/img/story/landscape-green-768.webp 768w, /img/story/landscape-green.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+          <img loading="lazy" class="story__layer story__dirty" src="/img/story/water-dirty.webp" srcset="/img/story/water-dirty-768.webp 768w, /img/story/water-dirty.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+          <img loading="lazy" class="story__layer story__clean" src="/img/story/water-clean.webp" srcset="/img/story/water-clean-768.webp 768w, /img/story/water-clean.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+          <span class="story__shine" aria-hidden="true"></span>
+          <img loading="lazy" class="story__layer story__tree story__tree--1" src="/img/story/tree-1.webp" srcset="/img/story/tree-1-768.webp 768w, /img/story/tree-1.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+          <img loading="lazy" class="story__layer story__tree story__tree--2" src="/img/story/tree-2.webp" srcset="/img/story/tree-2-768.webp 768w, /img/story/tree-2.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+          <img loading="lazy" class="story__layer story__flower story__flower--1" src="/img/story/flowers-1.webp" srcset="/img/story/flowers-1-768.webp 768w, /img/story/flowers-1.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+          <img loading="lazy" class="story__layer story__flower story__flower--2" src="/img/story/flowers-2.webp" srcset="/img/story/flowers-2-768.webp 768w, /img/story/flowers-2.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+          <img loading="lazy" class="story__layer story__flower story__flower--3" src="/img/story/flowers-3.webp" srcset="/img/story/flowers-3-768.webp 768w, /img/story/flowers-3.webp 1536w" sizes="(max-width: 1023px) 92vw, 56vw" width="1536" height="1024" alt="" decoding="async">
+            <!-- each solution's sensor lands on the valley as its act plays (renders of assets/models/*.glb, tools/render_sensors.html) -->
+            <span class="story__sensor story__sensor--poseidon"><i class="story__ping"></i><img src="/img/story/sensor-poseidon.webp" width="300" height="310" alt="" loading="lazy" decoding="async"></span>
+            <span class="story__sensor story__sensor--hygea"><i class="story__ping"></i><img src="/img/story/sensor-hygea.webp" width="300" height="312" alt="" loading="lazy" decoding="async"></span>
+            <span class="story__sensor story__sensor--echo"><i class="story__ping"></i><img src="/img/story/sensor-echo.webp" width="300" height="305" alt="" loading="lazy" decoding="async"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

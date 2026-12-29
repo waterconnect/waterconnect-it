@@ -1,0 +1,37 @@
+---
+import { home, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const other: Lang = lang === 'en' ? 'it' : 'en';
+---
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">{s.nav.skip}</a>
+    <a class="nav__logo" href="#top"><img class="logo-mark" src="/img/logo-mark.svg" alt="" width="22" height="32"><span class="logo-name" aria-label="Water Connect"><span class="logo-name__w">WATER</span> CONNECT</span></a>
+    <nav class="nav__links" aria-label={s.nav.label} data-lenis-prevent>
+      <div class="nav__item"><a class="nav__link" href="#moduli">{s.nav.devices}</a></div>
+      <div class="nav__item"><a class="nav__link" href="#dashboard">{s.nav.dashboard}</a></div>
+      <div class="nav__item"><a class="nav__link" href="#athena">{s.nav.ai}</a></div>
+      <div class="nav__item"><a class="nav__link" href="#percorso">{s.nav.roadmap}</a></div>
+      <div class="nav__item"><a class="nav__link" href="#mercato">{s.nav.market}</a></div>
+      <div class="nav__item"><a class="nav__link" href="#team">{s.nav.team}</a></div>
+      <div class="nav__item"><a class="nav__link nav__link--demo" href="/playground/">{s.nav.demo}</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="mailto:info@waterconnect.it?subject=Water%20Connect%20enquiry">{s.contact}</a>
+      <a class="lang-toggle" href={home[other]} hreflang={other} lang={other} aria-label={s.nav.otherLang}>{other.toUpperCase()}</a>
+      <button class="theme-toggle" type="button" aria-label={s.nav.toLight} aria-pressed="false" data-to-light={s.nav.toLight} data-to-dark={s.nav.toDark}>
+        <svg class="theme-toggle__sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+        <svg class="theme-toggle__moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label={s.nav.menu}>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>

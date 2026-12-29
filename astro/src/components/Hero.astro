@@ -1,0 +1,32 @@
+---
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const s = t(Astro.props.lang);
+---
+<section class="hero hero--product hero--split" data-sc-act="flow" data-enter aria-labelledby="hero-h">
+  <!-- the divider slide's ground: the cyan-to-navy diagonal and its fan of fine lines, drawn in on load, with a few
+       light pulses running along them twice (water and data on the move), then still -->
+  <div class="hero__flow" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMinYMin slice" focusable="false"><g class="hero__lines"><path d="M-60 600C300 520 90 150 380 -60"/><path d="M-60 614C307 517 101 154 408 -60"/><path d="M-60 629C314 515 113 158 436 -60"/><path d="M-60 643C321 512 124 162 463 -60"/><path d="M-60 657C328 510 135 166 491 -60"/><path d="M-60 672C335 507 147 170 519 -60"/><path d="M-60 686C342 504 158 173 547 -60"/><path d="M-60 700C349 502 169 177 575 -60"/><path d="M-60 715C356 499 180 181 603 -60"/><path d="M-60 729C363 497 192 185 630 -60"/><path d="M-60 743C370 494 203 189 658 -60"/><path d="M-60 758C377 491 214 193 686 -60"/><path d="M-60 772C383 489 226 197 714 -60"/><path d="M-60 787C390 486 237 201 742 -60"/><path d="M-60 801C397 483 248 205 770 -60"/><path d="M-60 815C404 481 260 209 797 -60"/><path d="M-60 830C411 478 271 213 825 -60"/><path d="M-60 844C418 476 282 217 853 -60"/><path d="M-60 858C425 473 293 220 881 -60"/><path d="M-60 873C432 470 305 224 909 -60"/><path d="M-60 887C439 468 316 228 937 -60"/><path d="M-60 901C446 465 327 232 964 -60"/><path d="M-60 916C453 463 339 236 992 -60"/><path d="M-60 930C460 460 350 240 1020 -60"/></g><g><path class="hero__pulse" style="--d:3.1s" d="M-60 643C321 512 124 162 463 -60"/><path class="hero__pulse" style="--d:3.1s" d="M-60 715C356 499 180 181 603 -60"/><path class="hero__pulse" style="--d:3.1s" d="M-60 787C390 486 237 201 742 -60"/><path class="hero__pulse" style="--d:3.1s" d="M-60 858C425 473 293 220 881 -60"/><path class="hero__pulse" style="--d:2.2s" d="M-60 916C453 463 339 236 992 -60"/></g></svg></div>
+  <div class="wrap"><div class="hero-text hero__in">
+    <div class="hero__head">
+      <div>
+        <h1 id="hero-h" set:html={s.hero.title} />
+        <p class="hero__lead">{s.hero.lead}</p>
+        <div class="btn-row hero__cta"><a class="btn btn--primary" href="#dashboard"><span class="btn__label">{s.tryDemo}</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+      </div>
+    </div>
+    <div class="hero__stage">
+      <div class="hero__glow" aria-hidden="true" data-sc-parallax="1.1"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-glow)"/></svg></div>
+      <div class="hero-scene" role="group" aria-label={s.hero.scene}>
+        <div class="hero-scene__dash"><div class="mock__lid"><div class="hero-scene__screen"><img class="hero-scene__shot" src="/img/dashboard-640.webp" srcset="/img/dashboard-640.webp 640w, /img/dashboard.webp 1600w" sizes="(max-width: 1023px) 60vw, 40vw" alt="" width="1600" height="753" fetchpriority="high"><iframe data-src="/playground/?embed#overview" title={s.dashboard.frame} tabindex="-1"></iframe></div></div><div class="mock__base" aria-hidden="true"></div></div>
+        <div class="hero-scene__phone mock__phone" aria-hidden="true"><div class="mock__phone-screen"><img class="is-on" src="/img/phone/cost.webp" width="780" height="1688" alt="" decoding="async" fetchpriority="low"></div></div>
+        <div class="hero-scene__device"><canvas class="dev3d" data-model="poseidon" data-pose="hero" aria-hidden="true"></canvas></div>
+        <img class="hero-scene__valley" src="/img/hero-valley.webp" srcset="/img/hero-valley-768.webp 768w, /img/hero-valley.webp 1536w" sizes="(max-width: 1023px) 90vw, 55vw" alt="" width="1536" height="1024" fetchpriority="high">
+      </div>
+    </div>
+  </div></div>
+</section>

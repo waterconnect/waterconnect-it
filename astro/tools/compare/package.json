@@ -1,0 +1,10 @@
+{
+  "name": "waterconnect-compare",
+  "private": true,
+  "type": "module",
+  "description": "Compares the Astro port with the original page; not part of the site",
+  "dependencies": {
+    "playwright-core": "1.66.1",
+    "pngjs": "7.0.0"
+  }
+}

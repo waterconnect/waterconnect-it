@@ -1,0 +1,35 @@
+---
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const s = t(Astro.props.lang);
+---
+<footer class="footer closing footer--dark ground-inverse" id="contact" data-sc-act="flow" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">{s.footer.title}</h2></div>
+        <a class="btn btn--primary" href="mailto:info@waterconnect.it?subject=Water%20Connect%20enquiry"><span class="btn__label">{s.contact}</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <a class="close__lockup" href="#top" aria-label={s.footer.toTop}><img class="logo-mark" src="/img/logo-mark.svg" alt="" width="22" height="32"><span class="logo-name"><span class="logo-name__w">WATER</span> CONNECT</span></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <p class="footer__lede">{s.footer.lede}</p>
+        </div>
+        <div class="span-2 footer__col"><h3>{s.footer.devices}</h3><ul><li><a href="#moduli">Poseidon, Echo, Hygea</a></li><li><a href="#problema">{s.footer.problem}</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>{s.footer.dashboard}</h3><ul><li><a href="#dashboard">Olympus</a></li><li><a href="#athena">{s.footer.ai}</a></li><li><a href="#percorso">{s.footer.roadmap}</a></li><li><a href="/playground/">{s.footer.demo}</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>{s.footer.market}</h3><ul><li><a href="#mercato">{s.footer.growth}</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>{s.footer.team}</h3><ul><li><a href="#team">{s.footer.people}</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Water Connect</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>

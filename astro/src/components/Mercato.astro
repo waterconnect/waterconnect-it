@@ -1,0 +1,26 @@
+---
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const s = t(Astro.props.lang);
+---
+<section class="section" id="mercato" data-sc-act="flow" aria-labelledby="mercato-h">
+  <div class="wrap grid">
+    <div class="span-5">
+      <div class="section-head">
+        <h2 id="mercato-h" set:html={s.market.title} />
+        <p set:html={s.market.lead} />
+      </div>
+      <div class="market-stats">
+        <p><span class="market-stat">{s.market.size.value}</span><span>{s.market.size.name}</span></p>
+        <p><span class="market-stat market-stat--accent">{s.market.growth.value}</span><span>{s.market.growth.name}</span></p>
+      </div>
+      <p class="market-legacy" set:html={s.market.legacy} />
+      <p class="footnote">{s.market.source}: <a href="https://market.us/" rel="noopener">market.us</a> (2024)</p>
+    </div>
+    <figure class="chart span-6 start-7" data-sc-parallax="-0.6" data-chart='[[2024,19],[2025,21.4],[2026,24.1],[2027,27.1],[2028,30.5],[2029,34.3],[2030,38.5],[2031,43.4],[2032,48.8],[2033,54.9],[2034,61.7]]' data-max="70" data-unit={s.market.unit} data-base={s.market.base} data-before={s.market.before} data-decimal={s.market.decimal} data-value={s.market.value} role="group" aria-label={s.market.chart}></figure>
+  </div>
+</section>

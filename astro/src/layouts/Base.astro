@@ -1,0 +1,62 @@
+---
+import baseCss from '../styles/base.css?url';
+import pageCss from '../styles/page.css?url';
+import { home, ogLocale, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { meta, hero } = t(lang);
+const langs = Object.keys(home) as Lang[];
+/** absolute addresses, on the site's own domain (site in astro.config.mjs) */
+const absolute = (path: string) => new URL(path, Astro.site).href;
+---
+<!doctype html>
+<html lang={lang} data-type="product" data-radius="soft" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{meta.title}</title>
+<meta name="description" content={meta.description}>
+<link rel="canonical" href={absolute(home[lang])}>
+{langs.map((l) => <link rel="alternate" hreflang={l} href={absolute(home[l])}>)}
+<link rel="alternate" hreflang="x-default" href={absolute(home.en)}>
+<link rel="sitemap" href="/sitemap-index.xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content={absolute(home[lang])}>
+<meta property="og:locale" content={ogLocale[lang]}>
+{langs.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]}>)}
+<meta property="og:title" content={meta.ogTitle}>
+<meta property="og:description" content={meta.ogDescription}>
+<!-- taken from the hero by tools/compare/social.mjs, in English for both languages -->
+<meta property="og:image" content={absolute('/share.jpg')}>
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content={hero.scene}>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.png" type="image/png">
+<meta name="theme-color" content="#0e0637">
+<meta name="site-kind" content="tech">
+<meta name="page-type" content="product">
+<!-- the entrance draws the name in Open Sauce One Bold at once, so that file is fetched straight away -->
+<link rel="preload" as="font" type="font/woff2" href="/fonts/open-sauce-one-latin-700-normal.woff2" crossorigin>
+<link rel="stylesheet" href={baseCss}>
+<!-- the entrance, on every load; skipped under reduced motion and, once, when the language link was just clicked (wc-skip-intro):
+     then wcIntroSkipped tells hero-scene.js to leave the scene in place -->
+<script is:inline>(function(){try{var d=document.documentElement,skip=false;try{skip=sessionStorage.getItem('wc-skip-intro')==='1';sessionStorage.removeItem('wc-skip-intro')}catch(e){}if(skip)window.wcIntroSkipped=true;if(skip||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('intro-on');window.wcIntroSafe=setTimeout(function(){d.classList.remove('intro-on')},9000)}catch(e){}})()</script>
+<!-- a reload always opens on the first screen: no restored scroll position, no #section left in the address -->
+<script is:inline>(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0);addEventListener('load',function(){window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0)})});addEventListener('pageshow',function(e){if(e.persisted)window.scrollTo(0,0)})}catch(e){}})()</script>
+<script is:inline>(function(){try{var t=localStorage.getItem('wc-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');document.querySelector('meta[name=theme-color]').setAttribute('content','#f8fafc')}}catch(e){}})()</script>
+<script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<!-- it reads the palette from the CSS above when it runs: it must stay before page.css, which holds the light theme's -->
+<script is:inline src="/assets/backgrounds/backgrounds.js"></script>
+<link rel="stylesheet" href={pageCss}>
+</head>
+<body>
+<slot />
+</body>
+</html>

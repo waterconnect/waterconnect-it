@@ -1,0 +1,14 @@
+/* The brand tokens: the first <style> block of the original index.html */
+:root {
+  --p-bg: #0e0637; --p-surface: #161240; --p-ink: #f4f7f9; --p-muted: #aab7c4;
+  --p-accent: #24aacc; --p-accent-ink: #0e0637; --p-action: #24aacc; --p-action-ink: #0e0637;
+  --p-inv-bg: #f4f7f9; --p-inv-surface: #e1e4eb; --p-inv-ink: #0e0637; --p-inv-muted: #575b7e;
+  --p-inv-accent: #0e0637; --p-inv-accent-ink: #f4f7f9; --p-inv-action: #0e0637; --p-inv-action-ink: #f4f7f9;
+  --font-display: "IBM Plex Sans", system-ui, sans-serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
+  --ly-scale: 0.98;
+}
