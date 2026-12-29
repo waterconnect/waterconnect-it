@@ -112,15 +112,7 @@ export const it: Strings = {
     title: 'Ecco come raggiungerci',
     toTop: 'Water Connect, torna su',
     lede: 'L’era della Water Intelligence inizia qui',
-    devices: 'Dispositivi',
-    problem: 'Il problema',
-    dashboard: 'Dashboard',
-    ai: 'Motore AI',
-    roadmap: 'Roadmap',
-    demo: 'Demo',
-    market: 'Mercato',
-    growth: 'Crescita',
-    team: 'Team',
-    people: 'Le persone',
+    /** the name of the links' nav, for screen readers */
+    links: 'Piè di pagina',
   },
 };

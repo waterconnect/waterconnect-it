@@ -114,8 +114,7 @@
      16px is the size the entrance's name lands at (half the 32px mark) */
   .logo-name { font-family: "Open Sauce One", var(--font-display); font-weight: 700; font-size: 16px; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; color: #f4f7f9; }
   .logo-name__w { color: #24aacc; }
-  .footer .logo-name { font-size: 16px; }
-  header.nav .nav__logo, .footer .nav__logo { gap: 10px; }
+  header.nav .nav__logo { gap: 10px; }
 
   /* hero: the device cut-out on the glow */
   /* the hero scene: the finished valley in front; behind it, higher up and close to the middle, the Olympus dashboard
@@ -207,9 +206,6 @@
   #team .tile__media img { position: absolute; inset: 0; object-position: 50% 20%; }
   #team .tile__head h3 { margin: 0; }
   #team .tile__facts { margin: 0; font-size: 16px; color: var(--p-ink); }
-
-  /* the footer's columns share the width evenly, whatever their words */
-  #contact .closing__links > .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 
   @media (max-width: 1279px) {
     #moduli .panel { --p-h: 160px; }
@@ -451,12 +447,11 @@
     .chart { align-self: center; height: auto; }
     #moduli .panel { --p-h: 260px; }
   }
-  footer.closing .section-head--split { flex-direction: column; align-items: center; text-align: center; }
 
   /* once the columns stack (under 1024) the words stand alone on the screen: they centre on it */
   @media (max-width: 1023px) {
-    .hero__head, .hero__head > div, #problema .section-head, #percorso .section-head, #mercato .span-5, #contact .closing__links .stack-4 { text-align: center; justify-items: center; }
-    .hero__head .hero__lead, #problema .section-head p, #mercato .section-head p, .footer__lede { margin-inline: auto; }
+    .hero__head, .hero__head > div, #problema .section-head, #percorso .section-head, #mercato .span-5 { text-align: center; justify-items: center; }
+    .hero__head .hero__lead, #problema .section-head p, #mercato .section-head p { margin-inline: auto; }
     #problema .section-head, #percorso .section-head, #mercato .section-head { margin-inline: auto; }
   }
 
@@ -475,27 +470,46 @@
     #team { --h: 1; }
   }
 
-  /* the footer's lockup: the drop and WATER CONNECT in the bar's colours, set as wide as the page's lines
-     (where the big name stood); the mark is twice the name's size, as in the bar */
   /* a short desktop window (a laptop with display scaling, 776px tall at 1782 wide): the kit fixes each section to
-     exactly its screens from 1280px up, so content taller than that was cut (the dashboard card) or overlapped (the
-     footer's lockup over its tagline). As the kit already does below 1280px, a section keeps at least its screens
-     and grows past them instead; where the content fits, nothing changes */
+     exactly its screens from 1280px up, so content taller than that was cut (the dashboard card). As the kit already
+     does below 1280px, a section keeps at least its screens and grows past them instead; where the content fits,
+     nothing changes */
   @media (min-width: 1280px) {
-    main > :is(section, .section):not(.hero, .section--hero, [data-sc-act="pin"]), footer.closing {
+    main > :is(section, .section):not(.hero, .section--hero, [data-sc-act="pin"]) {
       height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh);
     }
-    :where(main > :is(section, .section):not(.hero, .section--hero, [data-sc-act="pin"]), footer.closing) { display: flex; flex-direction: column; }
-    main > :is(section, .section):not(.hero, .section--hero, [data-sc-act="pin"]) > :is(.wrap, .container), footer.closing > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
+    :where(main > :is(section, .section):not(.hero, .section--hero, [data-sc-act="pin"])) { display: flex; flex-direction: column; }
+    main > :is(section, .section):not(.hero, .section--hero, [data-sc-act="pin"]) > :is(.wrap, .container) { flex: 1 0 auto; height: auto; min-height: 0; }
   }
   /* the dashboard's two screens hold their content on a desktop: the screenshot is as wide as the lines only while the
      heading and it fit one screen (the width that leaves it ~450px tall at 900px high), and the map close-up is 4:3 */
   @media (min-width: 1024px) {
   }
-  /* the lockup is as wide as the page's lines, capped at 13vh, which only bites on short screens (at 1440x900 the width rules) */
-  .close__lockup { --lk: min(calc(min(100vw - 2 * var(--gut), 1280px) / 11), 13vh); display: flex; align-items: center; gap: calc(var(--lk) * .625); margin-top: auto; text-decoration: none; justify-content: center; align-self: center; }
-  .close__lockup .logo-mark { width: calc(var(--lk) * 1.375); height: calc(var(--lk) * 2); flex: none; }
+  /* the footer (client's request): compact and centred, as tall as its content (the only section that does not fill a
+     screen). The line and its button, the lockup in the bar's colours over the tagline, the bar's links in one row,
+     then under a thin rule LinkedIn and the copyright */
+  footer.closing { height: auto; min-height: 0; padding-block: 72px 40px; }
+  footer.closing > .wrap { display: flex; flex-direction: column; align-items: center; row-gap: 0; height: auto; text-align: center; }
+  .closing__reach { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3) var(--s-5); }
+  .closing__reach h2 { font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: 0; }
+  /* the mark is one and a half times the name's size; under 342px of screen the name shrinks to stay on one line */
+  .close__lockup { --lk: min(clamp(28px, 4.4vw, 72px), 8.2vw); display: flex; align-items: center; justify-content: center; gap: calc(var(--lk) * .4); margin-top: var(--s-7); text-decoration: none; }
+  .close__lockup .logo-mark { width: calc(var(--lk) * 1.03); height: calc(var(--lk) * 1.5); flex: none; }
   .close__lockup .logo-name { font-size: var(--lk); line-height: 1; letter-spacing: -0.02em; }
+  .closing .footer__lede { margin-top: var(--s-4); max-width: none; font-size: clamp(18px, 1.6vw, 24px); }
+  .closing__nav { margin-top: var(--s-7); }
+  .closing__nav ul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3) var(--s-6); font-size: clamp(16px, 1.2vw, 18px); font-weight: 500; }
+  .closing__end { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); width: min(100%, 760px); margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--line); }
+  .closing__social { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; }
+  .closing__social img { width: 20px; height: 20px; background: linear-gradient(#fff, #fff) center / 80% 80% no-repeat; }   /* the icon's letters are cut out: white behind them */
+  .closing__copy { font-size: 14px; color: var(--muted); }
+  @media (max-width: 639px) {
+    footer.closing { padding-block: 56px 32px; }
+    .closing__nav { margin-top: var(--s-6); }
+    .closing .closing__nav ul { gap: 0 var(--s-5); }   /* over the kit's phone rule, which closes a footer list's gap */
+    .closing__end { margin-top: var(--s-5); padding-top: var(--s-3); gap: var(--s-1); }
+    .closing__social { min-height: 44px; }
+  }
 
   /* the bar leaves at the footer: a small dip, then up out of sight; it drops back with a light bounce */
   header.nav .nav__bar { transition: transform .5s cubic-bezier(.3, 1.45, .55, 1), opacity .3s ease; }
@@ -702,8 +716,6 @@
   #team a.tile__media--link:focus-visible { outline: 2px solid #24aacc; outline-offset: 3px; }
   @media (max-width: 639px) { #team .tile__media img.tile__li { width: 22px; height: 22px; inset: auto 8px 8px auto; } }
 
-  /* ---- the closing lockup: the name first, the drop on its right (client's request) ---- */
-  .close__lockup { flex-direction: row-reverse; }
   /* ---- the hero, split (client's choice): the words on the left (kicker, title, line, the demo button), the scene on
      the right with the sensor in front, large, over the valley, and the Olympus dashboard upright behind them. Sized in
      the stage's own units (cqw, cqh); the scene still rises in after the entrance ---- */

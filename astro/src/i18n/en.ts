@@ -120,16 +120,8 @@ export const en = {
     title: "Here's how to reach us",
     toTop: 'Water Connect, back to the top',
     lede: 'The Water Intelligence Era Starts Here',
-    devices: 'Devices',
-    problem: 'The problem',
-    dashboard: 'Dashboard',
-    ai: 'AI Engine',
-    roadmap: 'Roadmap',
-    demo: 'Demo',
-    market: 'Market',
-    growth: 'Growth',
-    team: 'Team',
-    people: 'The people',
+    /** the name of the links' nav, for screen readers */
+    links: 'Footer',
   },
 };
 
