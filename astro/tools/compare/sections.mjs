@@ -14,7 +14,10 @@ const LANGS = ['en', 'it'], WIDTHS = [1440, 390], PINS = ['dashboard', 'athena',
 { const p = await open('O', 'en', { upto }); await settle(p); await p.waitForTimeout(1500); await p.context().close(); }   // cold start
 
 /* the page's own snapping timers (140 and 160 ms) can be held, to stand still at any point of a pin */
-const INIT = () => { if (window !== top) return; const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => window.__noSnap && (ms === 140 || ms === 160) ? 0 : st(f, ms, ...a); };
+const INIT = () => { if (window !== top) return;
+  // the antenna's waves and the scan (4 s and more, not on our clock) are held as they start, so a picture always has them
+  document.addEventListener('animationrun', e => { if (window.__hold3d && e.target.closest('.hud')) e.target.getAnimations().forEach(a => { a.pause(); a.currentTime = 1000; }); });
+  const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => window.__noSnap && (ms === 140 || ms === 160) ? 0 : st(f, ms, ...a); };
 // rest: for the pictures the page is left alone for 7 s. The browser draws the story's layers in one of a few ways, 1/255 apart, and
 // which one depends on how long the page has been open: at 2.5 s the original gave one, at 7 s always the other
 const ready = async (which, lang, { rest = 2500, ...opt } = {}) => { const p = await open(which, lang, { upto, clock: true, init: INIT, ...opt }); await settle(p); await p.waitForTimeout(rest); await stopClock(p);
@@ -45,7 +48,7 @@ const still = async p => { for (let i = 0; i < 2; i++) { await freeze(p); await 
 /* the story's scene is out of sight while the page gets to the point of a picture, and drawn only then: the browser keeps
    layers and pictures at the resolution they had when first drawn, while they grow, so the same instant looks sharper or
    softer from one load to the next, in the original too. What moves is compared as values, in points and motion */
-const unseen = async (p, go) => { const show = v => p.evaluate(v => { document.querySelector('.story__scene').style.display = v; }, v); await show('none'); await go(); await show(''); await p.waitForTimeout(100); };
+const unseen = async (p, go) => { await p.evaluate(() => { window.__hold3d = true; }); const show = v => p.evaluate(v => { document.querySelector('.story__scene').style.display = v; }, v); await show('none'); await go(); await show(''); await p.waitForTimeout(100); };
 const pin = (p, id) => p.evaluate(id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.top + scrollY, r.height - innerHeight]; }, id);
 const put = async (p, y, n = 80) => { await p.evaluate(y => { window.__noSnap = true; scrollTo(0, y); }, y); await frames(p, 2); await frames(p, n, 8); };   // 1.3 s: longer than the scrub (.4 s), the words coming in (.6 s) and the LED's flare (1.1 s)
 
@@ -192,6 +195,31 @@ await run('chart', async () => {
   }
   for (const w of WIDTHS) for (const theme of ['dark', 'light']) { const pic = async k => { const p = await ready(k, 'en', { w, theme }); await p.locator('.chart').scrollIntoViewIfNeeded(); await put(p, (await pin(p, 'mercato'))[0]); await p.evaluate(() => document.querySelector('.chart').focus({ preventScroll: true })); await p.keyboard.press('ArrowLeft'); await frames(p, 5); await still(p); const s = await shot(p); await p.context().close(); return s; };
     if (await samePicture(`${w} ${theme}: a picked year`, await pic('O'), await pic('N'), pic)) console.log(`     ${w} ${theme}: the picture of a picked year matches`); }
+});
+
+/* the theme switched while the page glides, down and up, and by the menu's link: nothing stops, every frame the same; then
+   pictures, one of them half way */
+await run('theme', async () => {
+  const look = async p => ({ ...await state(p), theme: await p.evaluate(() => [document.documentElement.dataset.theme || 'dark', document.documentElement.classList.contains('theme-anim'), document.querySelector('.theme-toggle').getAttribute('aria-label'), document.querySelector('meta[name=theme-color]').content]) });
+  const flip = p => p.evaluate(() => document.querySelector('.theme-toggle').click());
+  for (const lang of LANGS) { const points = [], [o, n] = await pair(async which => { const p = await ready(which, lang), list = []; await p.mouse.move(360, 450);
+      const glide = async (name, act) => { await act(); await p.waitForTimeout(60); for (let i = 0; i < 100; i += 4) { if (i === 20) await flip(p); await frames(p, 4); (which === 'O') && points.push(`${name}, frame ${i + 4}`); list.push(await look(p)); } };
+      for (const id of PINS) { const [top] = await pin(p, id); await p.evaluate(y => scrollTo(0, y), top); await frames(p, 90); await glide(`${id} down`, () => p.mouse.wheel(0, 100)); await glide(`${id} up`, () => p.mouse.wheel(0, -100)); }
+      await glide('link to mercato', () => p.evaluate(() => document.querySelector('.nav__links a[href="#mercato"]').click())); if (which === 'N') errors(lang, p); await p.context().close(); return list; });
+    sames(`${lang}: ${points.length} frames, the theme switched on the way`, points, o, n); }
+  await sameSequence('theme switched', PINS.flatMap(id => [`#${id}, half way`, `#${id}, landed`]), async which => { const p = await ready(which, 'en', { rest: 7000 }), pics = []; await p.mouse.move(360, 450);
+    for (const id of PINS) { const [top] = await pin(p, id); await p.evaluate(y => scrollTo(0, y), top); await frames(p, 90); await unseen(p, async () => { await p.mouse.wheel(0, 100); await p.waitForTimeout(60); await frames(p, 16); await flip(p); await frames(p, 12); }); await still(p); pics.push(await shot(p)); await unseen(p, () => frames(p, 80)); await still(p); pics.push(await shot(p)); }
+    await p.context().close(); return pics; }, { noise: true });
+});
+
+/* the window resized inside every pin: straight after, then once the page has been scrolled again */
+await run('resize', async () => {
+  const sizes = [[1100, 800], [800, 1000], [390, 844], [1920, 1080], [1440, 900]], points = [];
+  const go = async (which, see) => { const p = await ready(which, 'en', { rest: 7000 }); for (const id of PINS) { const at = async f => { const [top, span] = await pin(p, id); await unseen(p, () => put(p, top + span * f)); }; await at(.5);
+      for (const [width, height] of sizes) { await p.setViewportSize({ width, height }); await p.waitForTimeout(400); await frames(p, 40); await see(p, `${id} ${width}x${height}, straight after`); await at(.5); await see(p, `${id} ${width}x${height}, scrolled again`, true); } } if (which === 'N') errors('resize', p); await p.context().close(); };
+  const [o, n] = await pair(async which => { const list = []; await go(which, async (p, name) => { (which === 'O') && points.push(name); list.push([await state(p), await p.evaluate(() => document.documentElement.scrollHeight)].reduce((a, h) => ({ ...a, h }))); }); return list; });
+  sames(`${points.length} looks`, points, o, n);
+  await sameSequence('resized', points.filter(x => /again/.test(x)), async which => { const pics = []; await go(which, async (p, name, pic) => { if (pic) { await still(p); pics.push(await shot(p)); } }); return pics; }, { noise: true });
 });
 
 /* a library that does not load: the finished valley, still; steps, roadmap and chart all the same */

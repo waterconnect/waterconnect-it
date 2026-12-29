@@ -36,6 +36,9 @@ const T0 = new Date('2026-01-01T10:00:00Z').getTime();
 export const stopClock = async p => { await p.clock.pauseAt(T0 + 60000); await frames(p, 40); };
 export const frames = (p, n, every = 1) => p.evaluate(async ([n, every]) => { for (let i = 1; i <= n; i++) { await __pwClock.controller.runFor(16); if (i % every === 0) await new Promise(r => __raf(() => __st(r, 0))); } }, [n, every]);
 
+/** where a page opened with go: false is (SELF counted in) */
+export const address = (as, lang) => url(as === 'N' && process.env.SELF ? 'O' : as, lang);
+
 /** opts: w, theme (null = the visitor never chose), reduce, stub (false = the real playground), upto, block (regexp of addresses to refuse), init */
 export async function open(as, lang, { w = 1440, h, theme = 'dark', reduce = false, stub = true, upto = 'E', block, init, go = true, clock = false } = {}) {
   const which = as === 'N' && process.env.SELF ? 'O' : as;
