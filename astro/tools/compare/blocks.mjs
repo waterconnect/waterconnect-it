@@ -1,7 +1,7 @@
 /* The page WITH its scripts, port against original, block by block (PIANO.md, phase 3): node blocks.mjs A
    Same scroll points, same instants of the animations, / and /it/, 1440 and 390px. Screenshots pixel by pixel */
 import { browser, O, N } from './lib.mjs';
-import { failed, freeze, open, same, samePicture, settle, shot } from './pages.mjs';
+import { STATES, everything, failed, freeze, open, same, sameEverything, samePicture, settle, shot } from './pages.mjs';
 
 const upto = (process.argv[2] || 'E').toUpperCase(), only = process.argv[3];
 const run = async (name, fn) => { if (only && !name.startsWith(only)) return; console.log('== ' + name); await fn(); };
@@ -16,7 +16,7 @@ const LANGS = ['en', 'it'], WIDTHS = [1440, 390];
 const errors = (label, p) => same(label + ': console errors', [], p.bad);
 const state = p => p.evaluate(() => {
   const h = document.documentElement, b = document.querySelector('.theme-toggle');
-  return { cls: h.className.split(' ').filter(c => !/^(m-enter-done|mo-safe)$/.test(c)).sort().join(' '), theme: h.dataset.theme || 'dark', saved: localStorage.getItem('wc-theme'), label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), meta: document.querySelector('meta[name=theme-color]').content };
+  return { cls: [...h.classList].filter(c => !/^(m-enter-done|mo-safe)$/.test(c)).sort().join(' '), theme: h.dataset.theme || 'dark', saved: localStorage.getItem('wc-theme'), label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), meta: document.querySelector('meta[name=theme-color]').content };
 });
 
 /* pictures down the whole page */
@@ -42,7 +42,9 @@ await run('theme', async () => {
   for (const lang of LANGS) for (const w of WIDTHS) {
     const pic = async which => { const p = await open(which, lang, { w, theme: null, upto }); await settle(p); await p.waitForTimeout(2600); await p.click('.theme-toggle'); await p.waitForTimeout(600); await freeze(p); const s = await shot(p); await p.context().close(); return s; };
     const [o, n] = await both(async which => {
-      const p = await open(which, lang, { w, theme: null, upto }), log = [await state(p)]; await settle(p); await p.waitForTimeout(2600);
+      const p = await open(which, lang, { w, theme: null, upto });
+      // three frames first: Lenis is stopped on the page's first frame, which may come before or after load, in both versions
+      await p.evaluate(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); }); const log = [await state(p)]; await settle(p); await p.waitForTimeout(2600);
       for (let i = 0; i < 2; i++) { await p.click('.theme-toggle'); log.push(await state(p)); await p.waitForTimeout(600); log.push(await state(p)); }
       // half way down the page, then a reload keeps the choice
       await scroll(p, await p.evaluate(() => document.querySelector('#moduli').offsetTop)); await p.click('.theme-toggle'); await p.waitForTimeout(600); log.push(await state(p), await p.evaluate(() => Math.round(scrollY)));
@@ -50,19 +52,19 @@ await run('theme', async () => {
       errors(`${lang} ${w} ${which}`, p); await p.context().close(); return log;
     });
     same(`${lang} ${w}: states over three switches and a reload`, o, n);
-    if (await samePicture(`${lang} ${w}: after the switch`, await pic('O'), await pic('N'), pic)) console.log(`     ${lang} ${w}: the picture after the switch matches`);
+    if (!STATES && await samePicture(`${lang} ${w}: after the switch`, await pic('O'), await pic('N'), pic)) console.log(`     ${lang} ${w}: the picture after the switch matches`);
   }
 });
 
 await run('bar', async () => {
-  for (const w of WIDTHS) {
+  for (const lang of LANGS) for (const w of WIDTHS) {
     const [o, n] = await both(async which => {
-      const p = await open(which, 'en', { w, upto }); await settle(p); const log = [];
+      const p = await open(which, lang, { w, upto }); await settle(p); const log = [];
       const foot = await p.evaluate(() => document.querySelector('footer.closing').getBoundingClientRect().top + scrollY - innerHeight * .55);
       for (const d of [-60, -2, 2, 60, -2]) { await scroll(p, foot + d); log.push([d, await p.evaluate(() => document.querySelector('header.nav').classList.contains('is-away'))]); }
       await p.context().close(); return log;
     });
-    same(`${w}: hides at the footer ${JSON.stringify(n)}`, o, n);
+    same(`${lang} ${w}: hides at the footer ${JSON.stringify(n)}`, o, n);
   }
 });
 
@@ -146,7 +148,7 @@ if (upto >= 'B') await run('menu', async () => {
       errors(`${lang} ${which}`, p); await p.context().close(); return log;
     });
     same(`${lang}: open, theme, close, Escape, link`, o, n); if (lang === 'en') console.log('     ', JSON.stringify(n));
-    if (await samePicture(`${lang}: the open menu`, await pic('O'), await pic('N'), pic)) console.log(`     ${lang}: the open menu's picture matches`);
+    if (!STATES && await samePicture(`${lang}: the open menu`, await pic('O'), await pic('N'), pic)) console.log(`     ${lang}: the open menu's picture matches`);
     if (process.env.SELF) continue;
     // the port only: the language link from the open menu
     const p = await open('N', lang, { w: 390, upto }); await settle(p); await p.waitForTimeout(600); await p.tap('.nav__toggle'); await p.waitForTimeout(400);
@@ -156,14 +158,14 @@ if (upto >= 'B') await run('menu', async () => {
 });
 
 /* while the page glides the frames' dashboards hold still (html.wc-hold) */
-if (upto >= 'B') await run('hold', async () => {
+if (upto >= 'B') await run('hold', async () => { for (const lang of LANGS) {
   const [o, n] = await both(async which => {
-    const p = await open(which, 'en', { upto }); await settle(p); await p.waitForTimeout(1500); await p.evaluate(() => scrollTo(0, document.getElementById('dashboard').offsetTop)); await idle(p); await p.waitForTimeout(600);
+    const p = await open(which, lang, { upto }); await settle(p); await p.waitForTimeout(1500); await p.evaluate(() => scrollTo(0, document.getElementById('dashboard').offsetTop)); await idle(p); await p.waitForTimeout(600);
     const held = () => p.evaluate(() => [...document.querySelectorAll('.demo iframe')].map(f => f.contentDocument.documentElement.classList.contains('wc-hold')));
     const log = [await held()]; await p.mouse.move(400, 450); await p.mouse.wheel(0, 120); await p.waitForTimeout(500); log.push(await held()); await idle(p); log.push(await held()); await p.context().close(); return log;
   });
-  same('before, during and after a glide ' + JSON.stringify(n), o, n);
-});
+  same(`${lang}: before, during and after a glide ` + JSON.stringify(n), o, n);
+} });
 
 /* reduced motion: nothing glides, nothing moves */
 await run('reduced', async () => {
@@ -173,7 +175,9 @@ await run('reduced', async () => {
     const [po, pn] = await both(go), info = p => p.evaluate(() => [document.documentElement.className.split(' ').sort().join(' '), !!document.querySelector('.intro')?.offsetParent, document.documentElement.scrollHeight, !!window.wcGo, document.querySelectorAll('.is-on').length, document.querySelector('.hero-scene')?.getAttribute('style') || '', getComputedStyle(document.querySelector('.hero-scene__valley')).opacity]);
     same(`${lang} ${w}: state ${JSON.stringify(await info(pn))}`, await info(po), await info(pn));
     const H = await po.evaluate(() => document.documentElement.scrollHeight - innerHeight); let okay = 0, n = 0;
-    for (const f of [0, .1, .25, .4, .55, .7, .85, 1]) { const y = Math.round(H * f); n++; if (await samePicture(`${lang} ${w} y=${y}`, await at(po, y), await at(pn, y), async k => { const p = await go(k), x = await at(p, y); await p.context().close(); return x; })) okay++; }
+    for (const f of [0, .1, .25, .4, .55, .7, .85, 1]) { const y = Math.round(H * f); n++;
+      if (STATES) { for (const p of [po, pn]) { await scroll(p, y, 500); await freeze(p); } sameEverything(`${lang} ${w} y=${y}`, await everything(po), await everything(pn)); okay++; continue; }
+      if (await samePicture(`${lang} ${w} y=${y}`, await at(po, y), await at(pn, y), async k => { const p = await go(k), x = await at(p, y); await p.context().close(); return x; })) okay++; }
     console.log(`     ${lang} ${w}: ${okay}/${n} scroll points match`); errors(`${lang} ${w}`, pn); await po.context().close(); await pn.context().close();
   }
 });

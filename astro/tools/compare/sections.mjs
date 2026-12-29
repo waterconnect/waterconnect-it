@@ -3,7 +3,7 @@
    AT=it-390-dark: one page only, for the pictures
    The page runs on a clock of ours, frame by frame, so both versions are looked at on the same frame of a glide */
 import { browser } from './lib.mjs';
-import { failed, frames, freeze, library, open, same, samePicture, sameSequence, settle, shot, stopClock } from './pages.mjs';
+import { STATES, failed, frames, freeze, library, open, same, samePicture, sameSequence, settle, shot, stopClock } from './pages.mjs';
 
 const only = process.argv.slice(2).find(a => !a.startsWith('--')), upto = (process.argv.find(a => a.startsWith('--upto=')) || '--upto=E').slice(7);
 const run = async (name, fn) => { if (only && name !== only) return; const t = Date.now(); console.log('== ' + name); await fn(); console.log(`   (${Math.round((Date.now() - t) / 1000)} s)`); };
@@ -156,7 +156,7 @@ await run('touch', async () => {
 
 /* the real dashboards: every step's view and lit panels, on the laptop; at rest while off screen */
 await run('demo', async () => {
-  for (const [lang, w] of [['en', 1440], ['it', 390]]) { const [o, n] = await both(async which => {
+  for (const [lang, w] of [['en', 1440], ['it', 390], ['it', 1440], ['en', 390]]) { const [o, n] = await both(async which => {
     const p = await open(which, lang, { w, upto, stub: false }); await settle(p); const log = [];
     await p.evaluate(() => scrollTo(0, document.getElementById('dashboard').offsetTop)); await p.waitForFunction(() => ['dashboard', 'athena'].every(i => document.querySelector(`#${i} iframe`).contentWindow.wcDemo), null, { timeout: 30000 }); await p.waitForTimeout(4000);
     const look = (id, i) => p.evaluate(([id, i]) => { const f = document.querySelector(`#${id} iframe`).contentWindow, d = f.document; return [id, i, f.location.hash, [...d.querySelectorAll('.wc-focus')].map(e => e.id || e.className.replace(/ ?wc-focus/, '')).join('|'), d.querySelector('#app').classList.contains('wc-focusing'), ['dashboard', 'athena'].map(k => !!document.querySelector(`#${k} iframe`).contentWindow.__wcOff), document.querySelector(`#${id} .mock__phone img.is-on`)?.dataset.demo]; }, [id, i]);
@@ -193,7 +193,7 @@ await run('chart', async () => {
     if (lang === 'it' && !process.env.SELF) same(`${label}: the amounts read "61,7 mld $" and no English is left`, [true, false, false], [raw.includes('>61,7\u00a0mld\u00a0$<'), /\$\d/.test(raw), /base year|year before|USD Billion|\d\.\d%/.test(raw)]);
     if (w === 1440 && !reduce) console.log('     ', n.find(x => x[0] === 'End')[1][3], '|', n.find(x => x[0] === 'End')[1][4], '|', n.find(x => x[0] === 'Home')[1][4]);
   }
-  for (const w of WIDTHS) for (const theme of ['dark', 'light']) { const pic = async k => { const p = await ready(k, 'en', { w, theme }); await p.locator('.chart').scrollIntoViewIfNeeded(); await put(p, (await pin(p, 'mercato'))[0]); await p.evaluate(() => document.querySelector('.chart').focus({ preventScroll: true })); await p.keyboard.press('ArrowLeft'); await frames(p, 5); await still(p); const s = await shot(p); await p.context().close(); return s; };
+  if (!STATES) for (const w of WIDTHS) for (const theme of ['dark', 'light']) { const pic = async k => { const p = await ready(k, 'en', { w, theme }); await p.locator('.chart').scrollIntoViewIfNeeded(); await put(p, (await pin(p, 'mercato'))[0]); await p.evaluate(() => document.querySelector('.chart').focus({ preventScroll: true })); await p.keyboard.press('ArrowLeft'); await frames(p, 5); await still(p); const s = await shot(p); await p.context().close(); return s; };
     if (await samePicture(`${w} ${theme}: a picked year`, await pic('O'), await pic('N'), pic)) console.log(`     ${w} ${theme}: the picture of a picked year matches`); }
 });
 

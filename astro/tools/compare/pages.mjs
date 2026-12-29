@@ -71,6 +71,16 @@ export const settle = async p => {
 export const freeze = (p, ms = 1000) => p.evaluate(ms => document.getAnimations().forEach(a => { try { if (a instanceof CSSTransition) a.finish(); else { a.pause(); a.currentTime = ms; } } catch {} }), ms);
 export const shot = async (p, name) => PNG.sync.read(await p.screenshot(name ? { path: join(out, name + '.png') } : {}));
 
+/** STATES=1: no pictures, only states, texts and places (they take most of the time, and the sensors make them vary) */
+export const STATES = !!process.env.STATES;
+/** every element of the page, but the frames' and the canvases' insides: classes, text of its own, place, what the CSS and the
+    scripts give it now. Left out: what differs on purpose (the language link; the theme's label, already compared by itself) */
+export const everything = p => p.evaluate(() => [...document.body.querySelectorAll('*')].filter(e => !e.matches('script, .lang-toggle, .lang-toggle *') && !e.closest('.intro')).map(e => {
+  const s = getComputedStyle(e), r = e.getBoundingClientRect(), n = v => Math.round(v * 10) / 10;
+  return [e.nodeName, e.getAttribute('class'), [...e.childNodes].filter(c => c.nodeType === 3).map(c => c.data.replace(/\s+/g, ' ').trim()).join(''), n(r.x), n(r.y), n(r.width), n(r.height), s.opacity, s.visibility, s.transform, s.color, s.backgroundColor].join(' '); }));
+/** the same list in both versions: says the first elements that differ */
+export const sameEverything = (label, o, n) => { const d = o.map((x, i) => x === n[i] ? null : [x, n[i]]).filter(Boolean); if (!d.length && o.length === n.length) return same(`${label}: ${n.length} elements`, 1, 1); same(`${label}: ${d.length} of ${o.length} elements differ, the first`, d[0]?.[0] ?? o.length, d[0]?.[1] ?? n.length); };
+
 let bad = 0;
 export const failed = () => bad;
 /** a check: same value in both versions (or a plain true) */
@@ -110,6 +120,7 @@ export async function library(as, name) {
     this sequence, and at least one is the same as one of the original's, wherever the original repeats itself more often than not (the
     story's drawing varies by 1/255 on some pixels, never the same ones: SELF=1 shows it) */
 export async function sameSequence(label, names, take, { noise = false } = {}) {
+  if (STATES) return;
   const o = [await take('O')], n = [await take('N')], differ = names.map((_, i) => i).filter(i => diff(o[0][i], n[0][i]).n);
   const eq = (x, y) => !diff(x, y).n, one = i => n.every(x => o.some(y => eq(x[i], y[i]))) && o.some(y => !eq(y[i], o[0][i]));
   const far = (x, i) => o.map(y => diff(x[i], y[i])).filter(d => d.n >= 0).sort((a, b) => a.n - b.n)[0] || { n: Infinity, max: 255 };
