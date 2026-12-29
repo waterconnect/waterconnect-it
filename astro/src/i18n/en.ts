@@ -2,10 +2,10 @@
    set:html; every other one is plain text. The team's roles stay in English in both languages, so they sit in Team.astro */
 export const en = {
   meta: {
-    title: 'Water Connect',
-    description: 'Sensors in the pipe network and an AI dashboard that flag leaks, water theft and contamination on the map, 24/7.',
-    ogTitle: 'Water Connect: smart IoT monitoring for water networks',
-    ogDescription: 'Sensors and a dashboard that find leaks, theft and contamination in real time.',
+    title: 'Water Connect | Smart water monitoring with IoT and AI against water pollution and network leaks',
+    description: 'Sensors and an AI dashboard that flag water pollution, network leaks and water theft in real time.',
+    ogTitle: 'Water Connect | Smart water monitoring with IoT and AI against water pollution and network leaks',
+    ogDescription: 'Sensors and an AI dashboard that flag water pollution, network leaks and water theft in real time.',
   },
   contact: 'Contact us',
   tryDemo: 'Try the live demo',

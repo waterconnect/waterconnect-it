@@ -29,7 +29,7 @@ for (const [lang, path] of Object.entries(PAGES)) {
     is('og:image size', ['1200', '630', 1200, 630], [h['og:image:width'][0], h['og:image:height'][0], f.readUInt16BE(i + 7), f.readUInt16BE(i + 5)]); is('og:image:alt', true, !!h['og:image:alt'][0]); console.log(`        ${src}, ${Math.round(f.length / 1024)} kB, alt: ${h['og:image:alt'][0]}`); }
   else console.log('todo  og:image: none yet');
 }
-for (const k of ['description', 'og:title', 'og:description']) is(`${k} differs between the languages`, true, seen.en[k][0] !== seen.it[k][0]);
+for (const k of ['titles', 'description', 'og:title', 'og:description']) is(`${k} differs between the languages`, true, seen.en[k][0] !== seen.it[k][0]);
 
 console.log('== sitemap and robots');
 const read = f => readFileSync(join(dist, f), 'utf8'), locs = x => [...x.matchAll(/<loc>([^<]+)</g)].map(m => m[1]);
