@@ -1,5 +1,5 @@
 # Builds the Astro site (astro/) and publishes astro/dist on GitHub Pages.
-# Needs Settings > Pages > Source: GitHub Actions. How to go back: astro/PIANO.md, "Pubblicazione".
+# Needs Settings > Pages > Source: GitHub Actions.
 name: Deploy to GitHub Pages
 
 on:

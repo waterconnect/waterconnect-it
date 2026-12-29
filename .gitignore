@@ -2,3 +2,10 @@
 shots/
 .claude/
 .DS_Store
+
+# internal documents, kept only on the computer
+/WaterConnectPitch*.pdf
+/CLAUDE.md
+/log.md
+/astro/PIANO.md
+/scrollcraft/
